@@ -23,6 +23,23 @@ jobs:
           cp a/app-release.apk Mytify.apk
           git clone -q --depth 1 -b builds-windows https://github.com/m6a6t6i-hue/Mytify.git w
           cp "$(ls w/Mytify-*-Setup.exe | sort -V | tail -1)" Mytify-Setup.exe
+          # versions and build dates shown next to the download buttons
+          hsha=$(gh release view build-latest -R m6a6t6i-hue/Myhrome --json targetCommitish -q .targetCommitish)
+          hdate=$(gh release view build-latest -R m6a6t6i-hue/Myhrome --json publishedAt -q .publishedAt)
+          hgradle=$(gh api "repos/m6a6t6i-hue/Myhrome/contents/android/app/build.gradle?ref=$hsha" -q .content | base64 -d)
+          hname=$(echo "$hgradle" | grep -oP "versionName '\K[^']+")
+          hcode=$(echo "$hgradle" | grep -oP 'versionCode \K[0-9]+')
+          hpc=$(gh api "repos/m6a6t6i-hue/Myhrome/contents/desktop/package.json?ref=$hsha" -q .content | base64 -d | jq -r .version)
+          asha=$(git -C a log -1 --format=%s | grep -oE '[0-9a-f]{40}' || true); adate=$(git -C a log -1 --format=%cI)
+          aver=$(gh api "repos/m6a6t6i-hue/Mytify/contents/pubspec.yaml?ref=${asha:-main}" -q .content | base64 -d | grep -oP '^version: \K\S+')
+          wfile=$(ls w/Mytify-*-Setup.exe | sort -V | tail -1); wver=$(basename "$wfile" | sed -E 's/Mytify-(.*)-Setup.exe/\1/'); wdate=$(git -C w log -1 --format=%cI)
+          jq -n --arg hname "$hname" --arg hcode "$hcode" --arg hpc "$hpc" --arg hdate "$hdate" --arg aver "$aver" --arg adate "$adate" --arg wver "$wver" --arg wdate "$wdate" '{
+            "myhrome-android": {version: $hname, build: $hcode, date: $hdate},
+            "myhrome-windows": {version: $hpc, build: $hcode, date: $hdate},
+            "mytify-android": {version: ($aver|split("+")[0]), build: ($aver|split("+")[1] // ""), date: $adate},
+            "mytify-windows": {version: $wver, build: "", date: $wdate}
+          }' > versions.json
+          cat versions.json
           rm -rf a w
           sha256sum Mytify.apk Mytify-Setup.exe Myhrome.apk Myhrome-Setup.exe > SHA256SUMS.txt
           ls -la
@@ -32,8 +49,18 @@ jobs:
           set -e
           cd out
           old=$(gh release download -R "$GITHUB_REPOSITORY" -p SHA256SUMS.txt -O - 2>/dev/null || true)
-          if [ "$old" = "$(cat SHA256SUMS.txt)" ]; then echo "Bez zmian"; exit 0; fi
+          have=$(gh api "repos/$GITHUB_REPOSITORY/contents/versions.json" -q .content 2>/dev/null | base64 -d 2>/dev/null || true)
+          if [ "$old" = "$(cat SHA256SUMS.txt)" ] && [ "$have" = "$(cat versions.json)" ]; then echo "Bez zmian"; exit 0; fi
+          if [ "$old" = "$(cat SHA256SUMS.txt)" ]; then
+            git clone -q --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/$GITHUB_REPOSITORY.git" site && cp versions.json site/ && (cd site && git add versions.json && git -c user.name=myappz-bot -c user.email=bot@users.noreply.github.com commit -qm "Wersje plików do pobrania" && git push -q) || true
+            exit 0
+          fi
           tag="pliki-$(date -u +%Y%m%d-%H%M)"
+          # the site reads versions.json from the repository
+          git clone -q --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/$GITHUB_REPOSITORY.git" site
+          cp versions.json site/versions.json
+          (cd site && git add versions.json && git -c user.name=myappz-bot -c user.email=bot@users.noreply.github.com commit -qm "Wersje plików do pobrania" && git push -q) || true
+          rm -rf site
           gh release create "$tag" -R "$GITHUB_REPOSITORY" --latest -t "Myappz $(date -u +%Y-%m-%d)" -n "Najnowsze wersje Mytify i Myhrome. Sumy kontrolne w SHA256SUMS.txt." Mytify.apk Mytify-Setup.exe Myhrome.apk Myhrome-Setup.exe SHA256SUMS.txt
           # keep the three newest releases
           gh release list -R "$GITHUB_REPOSITORY" --limit 50 --json tagName,createdAt -q 'sort_by(.createdAt)|reverse|.[3:]|.[].tagName' | while read t; do gh release delete "$t" -R "$GITHUB_REPOSITORY" -y --cleanup-tag; done

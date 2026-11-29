@@ -116,6 +116,7 @@ ol.steps span{color:#b9bdc4;font-size:15.5px}
 .dlrow{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px 0;border-top:1px solid var(--line)}
 .dlrow:first-of-type{margin-top:14px}
 .dlrow small{display:block;color:var(--mut);font-size:13.5px}
+.dlrow .ver{color:#d6d9de;margin-top:2px}.dlrow .ver:empty{display:none}.dlrow .ver em{font-style:normal;font-size:12px;font-weight:700;padding:1px 7px;border-radius:8px;margin-left:6px;background:#ffffff1a}
 .inst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
 .inst div{background:#ffffff06;border:1px solid var(--line);border-radius:16px;padding:18px 20px;font-size:15px;color:#c4c8ce}
 .inst b{color:var(--ink);display:block;margin-bottom:4px}
@@ -344,13 +345,13 @@ dialog button{position:fixed;top:14px;right:14px;width:48px;height:48px;border-r
  <div class="dlgrid">
   <div class="dlcard mt">
    <div class="apphead"><img class="mlogo" src="img/mytify-logo.png" alt="" width="56" height="56"><div><h3>Mytify</h3><div class="mut" style="font-size:14px"><span class="pl">Odtwarzacz muzyki</span><span class="en">Music player</span></div></div></div>
-   <div class="dlrow"><div><b>Windows</b><small><span class="pl">10 / 11, 64 bit · instalator</span><span class="en">10 / 11, 64-bit · installer</span></small></div><a class="btn mt" href="https://github.com/m6a6t6i-hue/Myappz/releases/latest/download/Mytify-Setup.exe" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>Mytify-Setup.exe</a></div>
-   <div class="dlrow"><div><b>Android</b><small><span class="pl">8 lub nowszy, ARM64 · z Android Auto</span><span class="en">8 or newer, ARM64 · with Android Auto</span></small></div><a class="btn mt" href="https://github.com/m6a6t6i-hue/Myappz/releases/latest/download/Mytify.apk" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>Mytify.apk</a></div>
+   <div class="dlrow"><div><b>Windows</b><small><span class="pl">10 / 11, 64 bit · instalator</span><span class="en">10 / 11, 64-bit · installer</span></small><small class="ver" data-k="mytify-windows"></small></div><a class="btn mt" href="https://github.com/m6a6t6i-hue/Myappz/releases/latest/download/Mytify-Setup.exe" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>Mytify-Setup.exe</a></div>
+   <div class="dlrow"><div><b>Android</b><small><span class="pl">8 lub nowszy, ARM64 · z Android Auto</span><span class="en">8 or newer, ARM64 · with Android Auto</span></small><small class="ver" data-k="mytify-android"></small></div><a class="btn mt" href="https://github.com/m6a6t6i-hue/Myappz/releases/latest/download/Mytify.apk" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>Mytify.apk</a></div>
   </div>
   <div class="dlcard mh">
    <div class="apphead"><img src="img/myhrome-ikona.png" alt="" width="56" height="56"><div><h3>Myhrome</h3><div class="mut" style="font-size:14px"><span class="pl">Przeglądarka</span><span class="en">Browser</span></div></div></div>
-   <div class="dlrow"><div><b>Windows</b><small><span class="pl">10 / 11, 64 bit · instalator</span><span class="en">10 / 11, 64-bit · installer</span></small></div><a class="btn mh" href="https://github.com/m6a6t6i-hue/Myappz/releases/latest/download/Myhrome-Setup.exe" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>Myhrome-Setup.exe</a></div>
-   <div class="dlrow"><div><b>Android</b><small><span class="pl">10 lub nowszy, ARM64</span><span class="en">10 or newer, ARM64</span></small></div><a class="btn mh" href="https://github.com/m6a6t6i-hue/Myappz/releases/latest/download/Myhrome.apk" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>Myhrome.apk</a></div>
+   <div class="dlrow"><div><b>Windows</b><small><span class="pl">10 / 11, 64 bit · instalator</span><span class="en">10 / 11, 64-bit · installer</span></small><small class="ver" data-k="myhrome-windows"></small></div><a class="btn mh" href="https://github.com/m6a6t6i-hue/Myappz/releases/latest/download/Myhrome-Setup.exe" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>Myhrome-Setup.exe</a></div>
+   <div class="dlrow"><div><b>Android</b><small><span class="pl">10 lub nowszy, ARM64</span><span class="en">10 or newer, ARM64</span></small><small class="ver" data-k="myhrome-android"></small></div><a class="btn mh" href="https://github.com/m6a6t6i-hue/Myappz/releases/latest/download/Myhrome.apk" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>Myhrome.apk</a></div>
   </div>
  </div>
  <div class="inst">
@@ -397,6 +398,14 @@ dialog button{position:fixed;top:14px;right:14px;width:48px;height:48px;border-r
  // galleries
  for(const b of document.querySelectorAll('.galnav button'))b.addEventListener('click',()=>{const g=document.getElementById(b.dataset.gal);g.scrollBy({left:Number(b.dataset.dir)*Math.max(280,g.clientWidth*.7),behavior:'smooth'});});
  for(const g of document.querySelectorAll('.gal'))g.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();g.scrollBy({left:(e.key==='ArrowRight'?1:-1)*Math.max(280,g.clientWidth*.7),behavior:'smooth'});}});
+ // versions next to the downloads
+ const fmt=(d,l)=>{try{return new Date(d).toLocaleDateString(l==='en'?'en-GB':'pl-PL',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
+ let vers=null;
+ const showVers=()=>{if(!vers)return;const l=root.dataset.l;for(const el of document.querySelectorAll('.ver')){const v=vers[el.dataset.k];if(!v||!v.version){el.textContent='';continue;}
+   const fresh=Date.now()-new Date(v.date).getTime()<7*864e5;el.textContent=(l==='en'?'Version ':'Wersja ')+v.version+(v.build?' ('+(l==='en'?'build ':'kompilacja ')+v.build+')':'')+' · '+fmt(v.date,l);
+   if(fresh){const b=document.createElement('em');b.textContent=l==='en'?'new':'nowa';el.append(b);}}};
+ fetch('versions.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{vers=j;showVers();}).catch(()=>{});
+ for(const b of document.querySelectorAll('.lang button'))b.addEventListener('click',showVers);
  // lightbox
  const lb=document.getElementById('lb'),lbImg=lb.querySelector('img');
  for(const s of document.querySelectorAll('.shot[data-full]'))s.addEventListener('click',()=>{lbImg.src=s.dataset.full;lbImg.alt=s.querySelector('img')?.alt||'';try{lb.showModal()}catch(e){window.open(s.dataset.full)}});
