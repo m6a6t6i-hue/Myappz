@@ -1,0 +1,22 @@
+{
+  "myhrome-android": {
+    "version": "0.3.0",
+    "build": "42",
+    "date": "2026-11-29T16:39:21Z"
+  },
+  "myhrome-windows": {
+    "version": "0.3.0",
+    "build": "42",
+    "date": "2026-11-29T16:39:21Z"
+  },
+  "mytify-android": {
+    "version": "0.29.7",
+    "build": "56",
+    "date": "2026-11-29T16:24:32Z"
+  },
+  "mytify-windows": {
+    "version": "0.29.7",
+    "build": "",
+    "date": "2026-11-29T12:36:13Z"
+  }
+}
