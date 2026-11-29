@@ -16,7 +16,8 @@ jobs:
         run: |
           set -e
           mkdir -p out && cd out
-          gh release download build-latest -R m6a6t6i-hue/Myhrome -p '*.apk' -p '*Setup.exe' --clobber
+          # a build may be replacing its files right now: then try again on the next run
+          if ! gh release download build-latest -R m6a6t6i-hue/Myhrome -p '*.apk' -p '*Setup.exe' --clobber || ! ls *.apk *Setup.exe >/dev/null 2>&1; then echo "Myhrome: kompilacja w toku, spróbuję później"; echo "skip=1" >> "$GITHUB_ENV"; exit 0; fi
           mv -f *.apk Myhrome.apk && mv -f *Setup.exe Myhrome-Setup.exe
           git clone -q --depth 1 -b builds-android https://github.com/m6a6t6i-hue/Mytify.git a
           cp a/app-release.apk Mytify.apk
@@ -26,6 +27,7 @@ jobs:
           sha256sum Mytify.apk Mytify-Setup.exe Myhrome.apk Myhrome-Setup.exe > SHA256SUMS.txt
           ls -la
       - name: Nowe wydanie, gdy coś się zmieniło
+        if: env.skip != '1'
         run: |
           set -e
           cd out
