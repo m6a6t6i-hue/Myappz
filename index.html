@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="pl" data-l="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Myappz: Mytify i Myhrome</title>
+<meta name="description" content="Mytify i Myhrome: odtwarzacz muzyki i przeglądarka, które działają jak te, do których jesteś przyzwyczajony, tylko bez tego, co przeszkadza. Za darmo, bez reklam i kont.">
+<link rel="icon" href="img/mytify-ikona.png">
+<style>
+/* VOICE: calm, confident, personal; a maker showing two finished tools, not a startup selling them.
+   IDEA: a product sheet in a dark listening room: each app is a lit object on a black stage.
+   PICTURE: the real apps, PC window and phone side by side, carry every section.
+   COLOUR and TYPE: near-black stage, Mytify green and Myhrome slate blue as the only accents; system sans, heavy titles.
+   LAYOUT: hero with both devices, then one full band per app (feature, steps, gallery), downloads, questions, footer. */
+:root{color-scheme:dark;--bg:#0b0c0e;--band:#111316;--card:#171a1e;--line:#252930;--ink:#f2f3f5;--mut:#9ea3ab;--mt:#00e676;--mh:#9dc1d4;--on-mt:#04140b;--on-mh:#10212a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Segoe UI",Roboto,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+html[data-l=pl] .en,html[data-l=en] .pl{display:none!important}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,3.9vw,48px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(30px,4vw,46px);font-weight:800;letter-spacing:-.015em}
+h3{font-size:21px;font-weight:700;line-height:1.25}
+p{margin:0}
+.lead{font-size:clamp(17px,1.6vw,19.5px);color:#c9ccd2;max-width:62ch}
+.mut{color:var(--mut)}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:#0b0c0ee6;backdrop-filter:blur(12px);border-bottom:1px solid #ffffff0d}
+.top .wrap{display:flex;align-items:center;gap:6px;min-height:60px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.02em;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:10px}
+.brand i{width:22px;height:22px;border-radius:7px;background:conic-gradient(from 200deg,var(--mt),var(--mh),var(--mt));display:block}
+.top nav{display:flex;gap:2px;flex-wrap:wrap}
+.top nav a{text-decoration:none;padding:10px 12px;border-radius:10px;color:#cfd2d7;font-size:15px}
+.top nav a:hover{background:#ffffff0d;color:#fff}
+.lang{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-left:6px}
+.lang button{background:none;border:0;color:var(--mut);font:600 13px inherit;padding:9px 11px;cursor:pointer;min-height:40px}
+.lang button[aria-pressed=true]{background:#ffffff14;color:#fff}
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:12px 20px;border-radius:12px;font-weight:700;font-size:15.5px;text-decoration:none;border:1px solid transparent;cursor:pointer}
+.btn svg{width:20px;height:20px;flex:none}
+.btn.mt{background:var(--mt);color:var(--on-mt)}
+.btn.mh{background:var(--mh);color:var(--on-mh)}
+.btn.ghost{border-color:#ffffff26;color:var(--ink);background:#ffffff08}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible,.lang button:focus-visible,.tabs button:focus-visible,.shot:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* hero */
+.hero{padding:clamp(36px,6vw,80px) 0 clamp(30px,5vw,64px);background:radial-gradient(60% 70% at 78% 40%,#00e6761f,transparent 70%),radial-gradient(50% 60% at 20% 90%,#9dc1d41a,transparent 70%)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.25fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1 .dim{color:var(--mut)}
+.hero .lead{margin:22px 0 30px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.facts{display:flex;gap:22px;flex-wrap:wrap;margin-top:26px;color:var(--mut);font-size:14.5px}
+.facts b{color:var(--ink);font-weight:600}
+.stage{position:relative;aspect-ratio:16/11}
+.stage .pc{position:absolute;left:0;top:4%;width:86%}
+.stage .phone{position:absolute;right:0;bottom:0;width:27%}
+/* device frames */
+.pc{border-radius:12px;overflow:hidden;border:1px solid #ffffff1f;box-shadow:0 30px 80px #000c,0 0 0 6px #ffffff06}
+.phone{border-radius:28px;padding:7px;background:#1b1d21;border:1px solid #ffffff24;box-shadow:0 30px 70px #000d}
+.phone img{border-radius:22px}
+.land{border-radius:26px;padding:7px;background:#1b1d21;border:1px solid #ffffff24;box-shadow:0 30px 70px #000d}
+.land img{border-radius:20px}
+/* app bands */
+.band{padding:clamp(48px,7vw,96px) 0;border-top:1px solid #ffffff0a}
+.band.mt{background:linear-gradient(180deg,#0d1612,var(--bg) 380px)}
+.band.mh{background:linear-gradient(180deg,#0e1418,var(--bg) 380px)}
+.apphead{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.apphead img{width:56px;height:56px;border-radius:14px}
+.kicker{font-size:15px;font-weight:600}
+.mt .kicker,.mt .acc{color:var(--mt)}.mh .kicker,.mh .acc{color:var(--mh)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;margin-top:clamp(32px,4vw,52px)}
+.split.rev>:first-child{order:2}
+.feature h3{font-size:clamp(24px,2.6vw,30px);margin-bottom:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 6px}
+.tabs button{min-height:44px;padding:10px 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:#d2d5da;font:600 14.5px inherit;cursor:pointer}
+.mt .tabs button[aria-selected=true]{background:var(--mt);color:var(--on-mt);border-color:var(--mt)}
+.mh .tabs button[aria-selected=true]{background:var(--mh);color:var(--on-mh);border-color:var(--mh)}
+ol.steps{list-style:none;padding:0;margin:18px 0 0;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 18px 50px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px}
+.mt ol.steps li::before{background:#00e67622;color:var(--mt)}
+.mh ol.steps li::before{background:#9dc1d424;color:var(--mh)}
+ol.steps li:not(:last-child)::after{content:"";position:absolute;left:16.5px;top:40px;bottom:6px;width:1px;background:var(--line)}
+ol.steps b{display:block;font-size:16.5px}
+ol.steps span{color:#b9bdc4;font-size:15.5px}
+.note{margin-top:8px;padding:14px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14.5px;color:#c4c8ce}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:clamp(32px,4vw,52px)}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 20px 22px}
+.tile svg{width:26px;height:26px;margin-bottom:12px}
+.mt .tile svg{color:var(--mt)}.mh .tile svg{color:var(--mh)}
+.tile h3{font-size:17.5px;margin-bottom:6px}
+.tile p{color:#b4b8bf;font-size:15px}
+/* gallery */
+.gal{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 18px;margin-top:clamp(28px,4vw,44px);scrollbar-width:thin}
+.gal figure{margin:0;flex:none;scroll-snap-align:start;display:flex;flex-direction:column;gap:10px}
+.gal .pc{width:min(620px,82vw)}
+.gal .phone{width:min(230px,52vw)}
+.gal .land{width:min(500px,80vw)}
+.gal figcaption{font-size:14px;color:var(--mut);max-width:40ch}
+.gal figure>button{all:unset;cursor:zoom-in;display:block}
+.galnav{display:flex;gap:8px;justify-content:flex-end}
+.galnav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer}
+/* downloads */
+.dl{padding:clamp(48px,7vw,96px) 0;border-top:1px solid #ffffff0a}
+.dlgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:28px}
+.dlcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+.dlcard .apphead{margin-bottom:6px}
+.dlrow{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px 0;border-top:1px solid var(--line)}
+.dlrow:first-of-type{margin-top:14px}
+.dlrow small{display:block;color:var(--mut);font-size:13.5px}
+.inst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+.inst div{background:#ffffff06;border:1px solid var(--line);border-radius:16px;padding:18px 20px;font-size:15px;color:#c4c8ce}
+.inst b{color:var(--ink);display:block;margin-bottom:4px}
+/* faq */
+.faq{padding:clamp(40px,6vw,80px) 0;border-top:1px solid #ffffff0a}
+.faq details{border-bottom:1px solid var(--line);padding:4px 0}
+.faq summary{cursor:pointer;list-style:none;padding:16px 40px 16px 0;font-weight:650;font-size:17px;position:relative;min-height:44px}
+.faq summary::after{content:"+";position:absolute;right:6px;top:12px;font-size:24px;color:var(--mut)}
+.faq details[open] summary::after{content:"−"}
+.faq details p{padding:0 0 18px;color:#c0c4ca;max-width:75ch}
+footer{padding:36px 0 48px;color:var(--mut);font-size:14px;border-top:1px solid #ffffff0a}
+footer .wrap{display:flex;gap:16px 28px;flex-wrap:wrap;justify-content:space-between}
+footer a{color:#c9ccd2}
+/* lightbox */
+dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:94vh}
+dialog::backdrop{background:#000d}
+dialog img{max-width:96vw;max-height:88vh;border-radius:10px}
+dialog button{position:fixed;top:14px;right:14px;width:48px;height:48px;border-radius:50%;border:0;background:#ffffff1f;color:#fff;font-size:22px;cursor:pointer}
+@media (max-width:900px){
+ .hero .wrap,.split{grid-template-columns:minmax(0,1fr)}
+ .split.rev>:first-child{order:0}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dlgrid,.inst{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:600px){
+ .grid{grid-template-columns:minmax(0,1fr)}
+ .lang{order:2}.top nav{order:3;flex-basis:100%;margin:0 -8px 4px}
+ .top nav a{padding:8px;font-size:14px}
+ .stage{aspect-ratio:16/12}
+}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+ <a class="brand" href="#start"><i></i>Myappz</a>
+ <nav aria-label="Menu">
+  <a href="#mytify">Mytify</a><a href="#myhrome">Myhrome</a>
+  <a href="#pobierz"><span class="pl">Pobierz</span><span class="en">Download</span></a>
+  <a href="#pytania"><span class="pl">Pytania</span><span class="en">FAQ</span></a>
+ </nav>
+ <div class="lang" role="group" aria-label="Język / Language"><button type="button" data-set="pl" aria-pressed="true">PL</button><button type="button" data-set="en" aria-pressed="false">EN</button></div>
+</div></header>
+
+<main id="start">
+<section class="hero"><div class="wrap">
+ <div>
+  <h1><span class="pl">Działają jak te, do których jesteś przyzwyczajony. <span class="dim">Tylko bez tego, co przeszkadza, i z tym, czego naprawdę potrzebujesz.</span></span><span class="en">They work like the apps you are used to. <span class="dim">Minus what gets in the way, plus what you actually need.</span></span></h1>
+  <p class="lead"><span class="pl">Mytify do muzyki i Myhrome do internetu. Zrobiłem je dla siebie, bo gotowe aplikacje albo czegoś nie umiały, albo przeszkadzały. Są za darmo, bez reklam, kont i śledzenia.</span><span class="en">Mytify for music and Myhrome for the web. I built them for myself, because ready-made apps either could not do something or kept getting in the way. Free, with no ads, accounts or tracking.</span></p>
+  <div class="cta">
+   <a class="btn mt" href="#mytify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Mytify</a>
+   <a class="btn mh" href="#myhrome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4 4.5 4 13.5 0 18M12 3c-4 4.5-4 13.5 0 18"/></svg>Myhrome</a>
+   <a class="btn ghost" href="#pobierz"><span class="pl">Pobierz</span><span class="en">Download</span></a>
+  </div>
+  <div class="facts"><span><b>Windows</b> 10 / 11</span><span><b>Android</b> <span class="pl">telefony ARM64</span><span class="en">ARM64 phones</span></span><span><b>PL</b> / <b>EN</b></span></div>
+ </div>
+ <div class="stage" aria-hidden="true">
+  <div class="pc"><img src="img/myhrome-pc-wideo.webp" alt="" width="1340" height="860"></div>
+  <div class="phone"><img src="img/mytify-telefon-odtwarzanie.webp" alt="" width="720" height="1560"></div>
+ </div>
+</div></section>
+
+<!-- ============ MYTIFY ============ -->
+<section class="band mt" id="mytify"><div class="wrap">
+ <div class="apphead"><img src="img/mytify-ikona.png" alt="" width="56" height="56"><div><div class="kicker"><span class="pl">Odtwarzacz muzyki · Windows i Android</span><span class="en">Music player · Windows and Android</span></div><h2>Mytify</h2></div></div>
+ <p class="lead"><span class="pl">Cała Twoja muzyka w jednym miejscu: z dysku, płyt, kaset, serwera domowego i innych aplikacji. Wygląda i działa jak odtwarzacz, który znasz, tylko muzyka należy do Ciebie i zostaje z Tobą.</span><span class="en">All your music in one place: from disk, CDs, tapes, your home server and other apps. It looks and works like the player you know, except the music is yours and stays with you.</span></p>
+
+ <div class="split">
+  <div class="feature">
+   <h3><span class="pl">Zgraj muzykę z płyt, kaset i aplikacji</span><span class="en">Rip music from discs, tapes and apps</span></h3>
+   <p class="mut"><span class="pl">Najważniejsza funkcja. Nagrywasz cały album, a Mytify sam dzieli go na utwory, nadaje tytuły i okładkę według linku do albumu.</span><span class="en">The main feature. You record a whole album and Mytify splits it into tracks, with titles and cover art taken from the album link.</span></p>
+   <div class="tabs" role="tablist" aria-label="Źródło">
+    <button role="tab" aria-selected="true" aria-controls="r-app" id="t-app"><span class="pl">Z aplikacji</span><span class="en">From an app</span></button>
+    <button role="tab" aria-selected="false" aria-controls="r-cd" id="t-cd"><span class="pl">Płyta CD</span><span class="en">Audio CD</span></button>
+    <button role="tab" aria-selected="false" aria-controls="r-vinyl" id="t-vinyl"><span class="pl">Winyl i kaseta</span><span class="en">Vinyl and tape</span></button>
+   </div>
+   <div role="tabpanel" id="r-app" aria-labelledby="t-app">
+    <ol class="steps">
+     <li><b class="pl">Wybierz aplikację</b><b class="en">Pick the app</b><span class="pl">Importuj muzykę, potem Aplikacja. Mytify nagrywa wyłącznie jej dźwięk, bez dźwięków systemu i innych programów.</span><span class="en">Import music, then App. Mytify records only that app's sound, without system sounds or other programs.</span></li>
+     <li><b class="pl">Wklej link do albumu</b><b class="en">Paste the album link</b><span class="pl">Link z serwisu streamingowego daje listę utworów, ich długości i okładkę.</span><span class="en">A link from a streaming service gives the track list, lengths and cover.</span></li>
+     <li><b class="pl">Przygotuj odtwarzanie</b><b class="en">Prepare playback</b><span class="pl">W aplikacji ustaw najwyższą jakość, wyłącz normalizację głośności, przenikanie i autoodtwarzanie, głośność 100%.</span><span class="en">In the app set the highest quality, turn off volume normalisation, crossfade and autoplay, volume at 100%.</span></li>
+     <li><b class="pl">Nagraj album</b><b class="en">Record the album</b><span class="pl">Kliknij Nagraj, potem włącz album od pierwszego utworu. Nagranie kończy się samo po długości albumu albo po ciszy.</span><span class="en">Click Record, then play the album from the first track. Recording stops by itself after the album's length or on silence.</span></li>
+     <li><b class="pl">Gotowe utwory w bibliotece</b><b class="en">Finished tracks in your library</b><span class="pl">Mytify dzieli nagranie na utwory, opisuje je i dodaje do biblioteki.</span><span class="en">Mytify splits the recording into tracks, tags them and adds them to your library.</span></li>
+    </ol>
+   </div>
+   <div role="tabpanel" id="r-cd" aria-labelledby="t-cd" hidden>
+    <ol class="steps">
+     <li><b class="pl">Włóż płytę Audio CD</b><b class="en">Insert an Audio CD</b><span class="pl">Wystarczy napęd USB. Mytify odczytuje spis utworów i szuka opisu płyty w MusicBrainz.</span><span class="en">A USB drive is enough. Mytify reads the track list and looks the disc up in MusicBrainz.</span></li>
+     <li><b class="pl">Sprawdź opis</b><b class="en">Check the details</b><span class="pl">Wykonawca, tytuły, okładka. Gdy płyty nie ma w bazie, wklej link do albumu.</span><span class="en">Artist, titles, cover. If the disc is not in the database, paste an album link.</span></li>
+     <li><b class="pl">Zgraj bez strat</b><b class="en">Rip losslessly</b><span class="pl">Każdy fragment jest czytany co najmniej dwa razy i porównywany, wynik sprawdzany w bazach AccurateRip i CTDB.</span><span class="en">Every part is read at least twice and compared; the result is checked against AccurateRip and CTDB.</span></li>
+     <li><b class="pl">FLAC z okładką</b><b class="en">FLAC with cover art</b><span class="pl">16 bit / 44,1 kHz z opisem i ReplayGain, do tego opcjonalna kopia MP3 na telefon.</span><span class="en">16 bit / 44.1 kHz with tags and ReplayGain, plus an optional MP3 copy for the phone.</span></li>
+     <li><b class="pl">Tryb seryjny</b><b class="en">Batch mode</b><span class="pl">Płyta się wysuwa, wkładasz następną, Mytify zgrywa dalej.</span><span class="en">The disc ejects, you insert the next one, Mytify carries on.</span></li>
+    </ol>
+   </div>
+   <div role="tabpanel" id="r-vinyl" aria-labelledby="t-vinyl" hidden>
+    <ol class="steps">
+     <li><b class="pl">Podłącz gramofon lub magnetofon</b><b class="en">Connect the turntable or deck</b><span class="pl">Gramofon przez przedwzmacniacz PHONO do wejścia liniowego albo przez USB, magnetofon z wyjścia LINE OUT.</span><span class="en">A turntable through a PHONO preamp to the line input or over USB; a tape deck from LINE OUT.</span></li>
+     <li><b class="pl">Ustaw poziom</b><b class="en">Set the level</b><span class="pl">Na najgłośniejszym fragmencie szczyty od -12 do -6 dBFS, bez przesterowań. Mytify pokazuje poziom na żywo.</span><span class="en">On the loudest part, peaks between -12 and -6 dBFS with no clipping. Mytify shows the level live.</span></li>
+     <li><b class="pl">Nagraj stronę A i B</b><b class="en">Record side A and B</b><span class="pl">Nagranie kończy się samo po 8 sekundach ciszy na końcu strony. Zapis WAV 24 bit, bez obróbki.</span><span class="en">Recording stops by itself after 8 seconds of silence at the end of a side. Saved as 24-bit WAV, untouched.</span></li>
+     <li><b class="pl">Podziel na utwory</b><b class="en">Split into tracks</b><span class="pl">Znaczniki według ciszy albo według listy utworów z MusicBrainz lub Discogs.</span><span class="en">Markers by silence or by the track list from MusicBrainz or Discogs.</span></li>
+     <li><b class="pl">Oczyść i dodaj</b><b class="en">Clean up and add</b><span class="pl">Usuwanie trzasków, filtr brumu 50 Hz, korekta prędkości kasety. Kopia trafia do biblioteki, oryginał zostaje.</span><span class="en">Click removal, 50 Hz hum filter, tape speed correction. The copy goes to your library, the original stays.</span></li>
+    </ol>
+   </div>
+  </div>
+  <figure style="margin:0"><button type="button" class="shot" data-full="img/mytify-pc-zgrywanie.webp" style="all:unset;cursor:zoom-in;display:block"><div class="pc"><img src="img/mytify-pc-zgrywanie.webp" alt="Mytify: nagrywanie albumu z aplikacji" width="1340" height="860" loading="lazy"></div></button>
+   <p class="mut" style="font-size:14px;margin-top:10px"><span class="pl">Wykonawcy i albumy na zrzutach są wymyślone.</span><span class="en">Artists and albums in the screenshots are made up.</span></p></figure>
+ </div>
+
+ <div class="grid">
+  <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><h3><span class="pl">Muzyka z PC na telefon</span><span class="en">PC to phone</span></h3><p><span class="pl">Parowanie kodem QR w sieci domowej. Wybierasz albumy, a po pobraniu grają bez komputera.</span><span class="en">Pair with a QR code on your home network. Pick albums; once copied they play without the PC.</span></p></div>
+  <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><h3><span class="pl">Wszystkie źródła razem</span><span class="en">Every source together</span></h3><p><span class="pl">Pliki z dysku, serwery muzyki (Subsonic, Navidrome) i udziały sieciowe (SMB, WebDAV) w jednej bibliotece.</span><span class="en">Files on disk, music servers (Subsonic, Navidrome) and network shares (SMB, WebDAV) in one library.</span></p></div>
+  <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 17h14l-1.5-6.5a2 2 0 0 0-2-1.5h-7a2 2 0 0 0-2 1.5z"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/></svg><h3>Android Auto</h3><p><span class="pl">Biblioteka, playlisty i wyszukiwanie głosowe w samochodzie.</span><span class="en">Library, playlists and voice search in the car.</span></p></div>
+  <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9h16v11H4zM8 9l8-5"/><circle cx="9" cy="14.5" r="2"/><path d="M14 13h3M14 16h3"/></svg><h3><span class="pl">Radio internetowe</span><span class="en">Internet radio</span></h3><p><span class="pl">Katalog stacji z całego świata i własne adresy, na PC, telefonie i w aucie.</span><span class="en">A directory of stations worldwide and your own addresses, on PC, phone and in the car.</span></p></div>
+  <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 18 12 6l6 12M4 20h16"/></svg><h3><span class="pl">Głośniki AirPlay</span><span class="en">AirPlay speakers</span></h3><p><span class="pl">Odtwarzanie z PC na głośniki i amplitunery w sieci.</span><span class="en">Play from the PC to speakers and receivers on your network.</span></p></div>
+  <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><h3><span class="pl">Bez kont i reklam</span><span class="en">No accounts, no ads</span></h3><p><span class="pl">Nic nie wysyła Twojej biblioteki na zewnątrz. Działa też bez internetu.</span><span class="en">Nothing sends your library anywhere. Works offline too.</span></p></div>
+ </div>
+
+ <div class="split rev">
+  <div class="feature">
+   <h3><span class="pl">Muzyka z komputera na telefonie</span><span class="en">Your PC's music on your phone</span></h3>
+   <ol class="steps">
+    <li><b class="pl">Na PC: Połącz telefon</b><b class="en">On the PC: Connect phone</b><span class="pl">Włącz parowanie. Zezwól Mytify na sieć prywatną w Zaporze Windows.</span><span class="en">Turn on pairing. Allow Mytify on private networks in Windows Firewall.</span></li>
+    <li><b class="pl">Na telefonie: Dodaj, Z komputera</b><b class="en">On the phone: Add, From computer</b><span class="pl">Zeskanuj kod QR. Kod jest jednorazowy i ważny 2 minuty.</span><span class="en">Scan the QR code. It works once and for 2 minutes.</span></li>
+    <li><b class="pl">Wybierz albumy i playlisty</b><b class="en">Pick albums and playlists</b><span class="pl">Widzisz rozmiar wyboru i wolne miejsce. Pobieranie można wstrzymać i wznowić.</span><span class="en">You see the size and free space. Copying can be paused and resumed.</span></li>
+    <li><b class="pl">Słuchaj bez komputera</b><b class="en">Listen without the PC</b><span class="pl">Oryginalne pliki, sprawdzone sumą kontrolną, z okładkami. Działają też w Android Auto.</span><span class="en">Original files, checksum-verified, with covers. They work in Android Auto too.</span></li>
+   </ol>
+  </div>
+  <div style="display:flex;gap:16px;justify-content:center">
+   <div class="phone" style="width:min(250px,46%)"><img src="img/mytify-telefon-z-komputera.webp" alt="Mytify na telefonie: pobieranie albumów z komputera" width="720" height="1560" loading="lazy"></div>
+   <div class="phone" style="width:min(250px,46%);margin-top:40px"><img src="img/mytify-telefon-odtwarzanie.webp" alt="Mytify na telefonie: odtwarzanie" width="720" height="1560" loading="lazy"></div>
+  </div>
+ </div>
+
+ <div class="galnav"><button type="button" data-gal="g-mt" data-dir="-1" aria-label="Poprzednie">‹</button><button type="button" data-gal="g-mt" data-dir="1" aria-label="Następne">›</button></div>
+ <div class="gal" id="g-mt" tabindex="0" aria-label="Zrzuty ekranu Mytify">
+  <figure><button type="button" class="shot" data-full="img/mytify-pc-biblioteka.webp"><div class="pc"><img src="img/mytify-pc-biblioteka.webp" alt="Mytify na PC: biblioteka albumów" width="1340" height="860" loading="lazy"></div></button><figcaption><span class="pl">Biblioteka na PC</span><span class="en">Library on the PC</span></figcaption></figure>
+  <figure><button type="button" class="shot" data-full="img/mytify-pc-zgrywanie.webp"><div class="pc"><img src="img/mytify-pc-zgrywanie.webp" alt="Mytify na PC: nagrywanie albumu" width="1340" height="860" loading="lazy"></div></button><figcaption><span class="pl">Nagrywanie albumu z aplikacji</span><span class="en">Recording an album from an app</span></figcaption></figure>
+  <figure><button type="button" class="shot" data-full="img/mytify-telefon-odtwarzanie.webp"><div class="phone"><img src="img/mytify-telefon-odtwarzanie.webp" alt="Mytify na telefonie: odtwarzanie" width="720" height="1560" loading="lazy"></div></button><figcaption><span class="pl">Telefon: teraz grane</span><span class="en">Phone: now playing</span></figcaption></figure>
+  <figure><button type="button" class="shot" data-full="img/mytify-telefon-z-komputera.webp"><div class="phone"><img src="img/mytify-telefon-z-komputera.webp" alt="Mytify na telefonie: z komputera" width="720" height="1560" loading="lazy"></div></button><figcaption><span class="pl">Telefon: albumy z komputera</span><span class="en">Phone: albums from the PC</span></figcaption></figure>
+ </div>
+ <div class="cta" style="margin-top:18px"><a class="btn mt" href="#pobierz"><span class="pl">Pobierz Mytify</span><span class="en">Download Mytify</span></a></div>
+</div></section>
+
+<!-- ============ MYHROME ============ -->
+<section class="band mh" id="myhrome"><div class="wrap">
+ <div class="apphead"><img src="img/myhrome-ikona.png" alt="" width="56" height="56"><div><div class="kicker"><span class="pl">Przeglądarka · Windows i Android</span><span class="en">Browser · Windows and Android</span></div><h2>Myhrome</h2></div></div>
+ <p class="lead"><span class="pl">Przeglądarka jak każda inna, tylko bez reklam, wyskakujących okien i pytań o cookies. Do tego zapis wideo i transmisji, notatki w kartach i karta, która przechodzi z telefonu na komputer.</span><span class="en">A browser like any other, minus ads, pop-ups and cookie prompts. Plus saving video and streams, notes in tabs and a tab that moves from phone to PC.</span></p>
+
+ <div class="split">
+  <div class="feature">
+   <h3><span class="pl">Zapisuj wideo i transmisje</span><span class="en">Save video and streams</span></h3>
+   <p class="mut"><span class="pl">Chrome, Firefox, Edge i Safari nie mają wbudowanego zapisu wideo. Myhrome ma go w menu filmu.</span><span class="en">Chrome, Firefox, Edge and Safari have no built-in video saving. Myhrome has it in the video menu.</span></p>
+   <div class="tabs" role="tablist" aria-label="Platforma">
+    <button role="tab" aria-selected="true" aria-controls="v-pc" id="tv-pc">Windows</button>
+    <button role="tab" aria-selected="false" aria-controls="v-and" id="tv-and">Android</button>
+   </div>
+   <div role="tabpanel" id="v-pc" aria-labelledby="tv-pc">
+    <ol class="steps">
+     <li><b class="pl">Kliknij film prawym przyciskiem</b><b class="en">Right-click the video</b><span class="pl">Działa nawet tam, gdzie strona przykrywa odtwarzacz przezroczystą warstwą.</span><span class="en">Works even where the site covers the player with an invisible layer.</span></li>
+     <li><b class="pl">Pobierz wideo albo sam dźwięk</b><b class="en">Download video or just the audio</b><span class="pl">Wybierasz plik oryginalny, MP4 albo MP3. Postęp widać przy ikonie pobierania.</span><span class="en">Choose the original file, MP4 or MP3. Progress shows on the download icon.</span></li>
+     <li><b class="pl">Albo nagraj</b><b class="en">Or record it</b><span class="pl">Dla transmisji na żywo i odtwarzaczy bez pliku: Nagraj od tego miejsca lub od początku.</span><span class="en">For live streams and players without a file: Record from here or from the start.</span></li>
+    </ol>
+   </div>
+   <div role="tabpanel" id="v-and" aria-labelledby="tv-and" hidden>
+    <ol class="steps">
+     <li><b class="pl">Stuknij strzałkę przy adresie</b><b class="en">Tap the arrow by the address</b><span class="pl">Albo przytrzymaj film i wybierz Pobierz.</span><span class="en">Or long-press the video and choose Download.</span></li>
+     <li><b class="pl">Pobierz wideo i audio</b><b class="en">Download video and audio</b><span class="pl">W najwyższej jakości, którą odtworzy Twój telefon, do 4K. Albo sam dźwięk do słuchania offline.</span><span class="en">In the highest quality your phone can play, up to 4K. Or just the audio for offline listening.</span></li>
+     <li><b class="pl">Postęp w powiadomieniu</b><b class="en">Progress in a notification</b><span class="pl">Plik trafia do Pobrane / Myhrome i od razu widać go w galerii.</span><span class="en">The file lands in Downloads / Myhrome and shows up in your gallery.</span></li>
+    </ol>
+   </div>
+   <p class="note"><span class="pl">Materiałów chronionych DRM (filmy z płatnych serwisów) nie da się zapisać ani nagrać. Szanuj prawa autorów: zapisuj to, do czego masz prawo.</span><span class="en">DRM-protected content (films from paid services) cannot be saved or recorded. Respect creators' rights: save what you are allowed to.</span></p>
+  </div>
+  <div>
+   <button type="button" class="shot" data-full="img/myhrome-pc-wideo.webp" style="all:unset;cursor:zoom-in;display:block"><div class="pc"><img src="img/myhrome-pc-wideo.webp" alt="Myhrome na PC: menu filmu z pobieraniem" width="1340" height="860" loading="lazy"></div></button>
+   <div style="display:flex;gap:16px;margin-top:18px;align-items:flex-start">
+    <button type="button" class="shot" data-full="img/myhrome-telefon-zapis.webp" style="all:unset;cursor:zoom-in;display:block;width:34%"><div class="phone"><img src="img/myhrome-telefon-zapis.webp" alt="Myhrome na telefonie: zapis wideo" width="720" height="1560" loading="lazy"></div></button>
+    <button type="button" class="shot" data-full="img/myhrome-telefon-wideo.webp" style="all:unset;cursor:zoom-in;display:block;flex:1"><div class="land"><img src="img/myhrome-telefon-wideo.webp" alt="Myhrome na telefonie: sterowanie wideo na pełnym ekranie" width="1560" height="720" loading="lazy"></div></button>
+   </div>
+  </div>
+ </div>
+
+ <div class="grid">
+  <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m12 3 8 3v6c0 4.5-3.5 8-8 9-4.5-1-8-4.5-8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><h3><span class="pl">Bez reklam i cookies</span><span class="en">No ads, no cookie prompts</span></h3><p><span class="pl">Reklamy, trackery i wyskakujące okna znikają razem z pustym miejscem po nich. Zgody na cookies obsługiwane w tle.</span><span class="en">Ads, trackers and pop-ups disappear along with the gaps they leave. Cookie consent is handled in the background.</span></p></div>
+  <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 14h10M7 14l2-2"/></svg><h3><span class="pl">Wideo pod kontrolą</span><span class="en">Video under control</span></h3><p><span class="pl">Na pełnym ekranie zawsze pasek przewijania, szybkość do 3×, przeskok o 10 s. Na telefonie gesty: przewijanie, głośność, jasność.</span><span class="en">Full screen always has a seek bar, speed up to 3×, 10 s skips. On the phone, gestures for seeking, volume and brightness.</span></p></div>
+  <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5H13"/></svg><h3><span class="pl">Notatki jako karty</span><span class="en">Notes as tabs</span></h3><p><span class="pl">Karta, w której piszesz i wklejasz tekst oraz zdjęcia. Zostaje zapamiętana, dopóki jej nie zamkniesz.</span><span class="en">A tab to write in and paste text and pictures. It is kept until you close it.</span></p></div>
+  <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 4v4h-4M20 15a8 8 0 0 1-14 3l-2-2M4 20v-4h4"/></svg><h3><span class="pl">Karta na drugim urządzeniu</span><span class="en">A tab on another device</span></h3><p><span class="pl">Ikona obok gwiazdki łączy kartę z Myhrome na PC lub drugim telefonie w Twojej sieci. Adres, przewijanie i wideo idą w obie strony.</span><span class="en">The icon next to the star links the tab with Myhrome on a PC or another phone on your network. Address, scrolling and video follow both ways.</span></p></div>
+  <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9 9.5c.5-1.5 5.5-1.5 6 0s-3 2-3 4M12 17h.01"/></svg><h3><span class="pl">Prywatnie</span><span class="en">Private</span></h3><p><span class="pl">Usuwa parametry śledzące z adresów, wysyła sygnał GPC, izoluje cookies stron trzecich. Hasła pod odciskiem palca lub Windows Hello.</span><span class="en">Strips tracking parameters, sends the GPC signal, isolates third-party cookies. Passwords behind your fingerprint or Windows Hello.</span></p></div>
+  <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c0 4-3 7-6 8M13 21l4-10 4 10M14.5 17.5h5"/></svg><h3><span class="pl">Polski i angielski</span><span class="en">Polish and English</span></h3><p><span class="pl">Język aplikacji wybierasz w ustawieniach albo zostawiasz systemowy.</span><span class="en">Choose the app language in settings or keep the system one.</span></p></div>
+ </div>
+
+ <div class="split rev">
+  <div class="feature">
+   <h3><span class="pl">Jedna karta, dwa ekrany</span><span class="en">One tab, two screens</span></h3>
+   <ol class="steps">
+    <li><b class="pl">Otwórz Myhrome na obu urządzeniach</b><b class="en">Open Myhrome on both devices</b><span class="pl">W tej samej sieci Wi-Fi. Na Windows przy pierwszym razie zezwól na sieć prywatną.</span><span class="en">On the same Wi-Fi network. On Windows allow private networks the first time.</span></li>
+    <li><b class="pl">Stuknij ikonę synchronizacji</b><b class="en">Tap the sync icon</b><span class="pl">Obok gwiazdki. Myhrome pokaże urządzenia w sieci.</span><span class="en">Next to the star. Myhrome lists the devices on your network.</span></li>
+    <li><b class="pl">Wybierz urządzenie i zaakceptuj</b><b class="en">Pick a device and accept</b><span class="pl">Drugie urządzenie zawsze pyta o zgodę. Połączenie jest szyfrowane.</span><span class="en">The other device always asks first. The connection is encrypted.</span></li>
+    <li><b class="pl">Gotowe</b><b class="en">Done</b><span class="pl">Karta działa na obu ekranach, dopóki jej nie zamkniesz albo nie zakończysz synchronizacji.</span><span class="en">The tab runs on both screens until you close it or stop syncing.</span></li>
+   </ol>
+  </div>
+  <div style="display:flex;gap:16px;justify-content:center">
+   <div class="phone" style="width:min(250px,46%)"><img src="img/myhrome-telefon-sync.webp" alt="Myhrome na telefonie: wybór urządzenia do synchronizacji" width="720" height="1560" loading="lazy"></div>
+   <div class="phone" style="width:min(250px,46%);margin-top:40px"><img src="img/myhrome-telefon-karty.webp" alt="Myhrome na telefonie: karty, przesunięcie w górę zamyka kartę" width="720" height="1560" loading="lazy"></div>
+  </div>
+ </div>
+
+ <div class="galnav"><button type="button" data-gal="g-mh" data-dir="-1" aria-label="Poprzednie">‹</button><button type="button" data-gal="g-mh" data-dir="1" aria-label="Następne">›</button></div>
+ <div class="gal" id="g-mh" tabindex="0" aria-label="Zrzuty ekranu Myhrome">
+  <figure><button type="button" class="shot" data-full="img/myhrome-pc-wideo.webp"><div class="pc"><img src="img/myhrome-pc-wideo.webp" alt="Myhrome na PC: menu filmu" width="1340" height="860" loading="lazy"></div></button><figcaption><span class="pl">Menu filmu: pobierz, pełny ekran, nagraj</span><span class="en">Video menu: download, full screen, record</span></figcaption></figure>
+  <figure><button type="button" class="shot" data-full="img/myhrome-pc-pobieranie.webp"><div class="pc"><img src="img/myhrome-pc-pobieranie.webp" alt="Myhrome na PC: pobieranie" width="1340" height="860" loading="lazy"></div></button><figcaption><span class="pl">Pobieranie z postępem</span><span class="en">Downloads with progress</span></figcaption></figure>
+  <figure><button type="button" class="shot" data-full="img/myhrome-pc-ochrona.webp"><div class="pc"><img src="img/myhrome-pc-ochrona.webp" alt="Myhrome na PC: ochrona witryny" width="1340" height="860" loading="lazy"></div></button><figcaption><span class="pl">Ochrona witryny: co zablokowano</span><span class="en">Site protection: what was blocked</span></figcaption></figure>
+  <figure><button type="button" class="shot" data-full="img/myhrome-pc-notatka.webp"><div class="pc"><img src="img/myhrome-pc-notatka.webp" alt="Myhrome na PC: notatka" width="1340" height="860" loading="lazy"></div></button><figcaption><span class="pl">Notatka w karcie</span><span class="en">A note in a tab</span></figcaption></figure>
+  <figure><button type="button" class="shot" data-full="img/myhrome-telefon-wideo.webp"><div class="land"><img src="img/myhrome-telefon-wideo.webp" alt="Myhrome na telefonie: wideo na pełnym ekranie" width="1560" height="720" loading="lazy"></div></button><figcaption><span class="pl">Telefon: wideo na pełnym ekranie</span><span class="en">Phone: full screen video</span></figcaption></figure>
+  <figure><button type="button" class="shot" data-full="img/myhrome-telefon-karty.webp"><div class="phone"><img src="img/myhrome-telefon-karty.webp" alt="Myhrome na telefonie: karty" width="720" height="1560" loading="lazy"></div></button><figcaption><span class="pl">Telefon: karty, w górę zamyka</span><span class="en">Phone: tabs, swipe up to close</span></figcaption></figure>
+  <figure><button type="button" class="shot" data-full="img/myhrome-pc-ustawienia.webp"><div class="pc"><img src="img/myhrome-pc-ustawienia.webp" alt="Myhrome na PC: ustawienia" width="1340" height="860" loading="lazy"></div></button><figcaption><span class="pl">Ustawienia</span><span class="en">Settings</span></figcaption></figure>
+ </div>
+ <div class="cta" style="margin-top:18px"><a class="btn mh" href="#pobierz"><span class="pl">Pobierz Myhrome</span><span class="en">Download Myhrome</span></a></div>
+</div></section>
+
+<!-- ============ DOWNLOADS ============ -->
+<section class="dl" id="pobierz"><div class="wrap">
+ <h2><span class="pl">Pobierz</span><span class="en">Download</span></h2>
+ <p class="lead" style="margin-top:12px"><span class="pl">Zawsze najnowsza wersja. Nowszą instalujesz na starszą, dane i ustawienia zostają.</span><span class="en">Always the latest version. Install a newer one over the old one; your data and settings stay.</span></p>
+ <div class="dlgrid">
+  <div class="dlcard mt">
+   <div class="apphead"><img src="img/mytify-ikona.png" alt="" width="56" height="56"><div><h3>Mytify</h3><div class="mut" style="font-size:14px"><span class="pl">Odtwarzacz muzyki</span><span class="en">Music player</span></div></div></div>
+   <div class="dlrow"><div><b>Windows</b><small><span class="pl">10 / 11, 64 bit · instalator</span><span class="en">10 / 11, 64-bit · installer</span></small></div><a class="btn mt" href="https://github.com/m6a6t6i-hue/Myappz/releases/latest/download/Mytify-Setup.exe" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>Mytify-Setup.exe</a></div>
+   <div class="dlrow"><div><b>Android</b><small><span class="pl">8 lub nowszy, ARM64 · z Android Auto</span><span class="en">8 or newer, ARM64 · with Android Auto</span></small></div><a class="btn mt" href="https://github.com/m6a6t6i-hue/Myappz/releases/latest/download/Mytify.apk" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>Mytify.apk</a></div>
+  </div>
+  <div class="dlcard mh">
+   <div class="apphead"><img src="img/myhrome-ikona.png" alt="" width="56" height="56"><div><h3>Myhrome</h3><div class="mut" style="font-size:14px"><span class="pl">Przeglądarka</span><span class="en">Browser</span></div></div></div>
+   <div class="dlrow"><div><b>Windows</b><small><span class="pl">10 / 11, 64 bit · instalator</span><span class="en">10 / 11, 64-bit · installer</span></small></div><a class="btn mh" href="https://github.com/m6a6t6i-hue/Myappz/releases/latest/download/Myhrome-Setup.exe" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>Myhrome-Setup.exe</a></div>
+   <div class="dlrow"><div><b>Android</b><small><span class="pl">10 lub nowszy, ARM64</span><span class="en">10 or newer, ARM64</span></small></div><a class="btn mh" href="https://github.com/m6a6t6i-hue/Myappz/releases/latest/download/Myhrome.apk" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>Myhrome.apk</a></div>
+  </div>
+ </div>
+ <div class="inst">
+  <div><b><span class="pl">Instalacja na Windows</span><span class="en">Installing on Windows</span></b><span class="pl">Uruchom pobrany instalator. Jeśli pojawi się niebieskie okno SmartScreen, wybierz Więcej informacji, potem Uruchom mimo to. Pojawia się, bo instalator nie ma płatnego certyfikatu wydawcy.</span><span class="en">Run the downloaded installer. If a blue SmartScreen window appears, choose More info, then Run anyway. It shows because the installer has no paid publisher certificate.</span></div>
+  <div><b><span class="pl">Instalacja na Androidzie</span><span class="en">Installing on Android</span></b><span class="pl">Otwórz pobrany plik APK. Przy pierwszym razie telefon poprosi o zgodę na instalowanie aplikacji z przeglądarki lub menedżera plików. Zezwól i wróć do instalacji.</span><span class="en">Open the downloaded APK. The first time, the phone asks for permission to install apps from your browser or file manager. Allow it and return to the installation.</span></div>
+ </div>
+</div></section>
+
+<!-- ============ FAQ ============ -->
+<section class="faq" id="pytania"><div class="wrap">
+ <h2><span class="pl">Pytania</span><span class="en">Questions</span></h2>
+ <div style="margin-top:18px">
+  <details><summary><span class="pl">Ile to kosztuje?</span><span class="en">What does it cost?</span></summary><p><span class="pl">Nic. Bez reklam, subskrypcji i wersji płatnych.</span><span class="en">Nothing. No ads, subscriptions or paid tiers.</span></p></details>
+  <details><summary><span class="pl">Czy aplikacje zbierają dane?</span><span class="en">Do the apps collect data?</span></summary><p><span class="pl">Nie. Nie ma kont, analityki ani reklam. Biblioteka, historia, zakładki i hasła zostają na Twoim urządzeniu, a hasła i historia są zaszyfrowane.</span><span class="en">No. There are no accounts, analytics or ads. Your library, history, bookmarks and passwords stay on your device; passwords and history are encrypted.</span></p></details>
+  <details><summary><span class="pl">Czy Myhrome zapisze każde wideo?</span><span class="en">Can Myhrome save any video?</span></summary><p><span class="pl">Większość: pliki wideo na stronach, popularne serwisy z filmami i muzyką, transmisje HLS i DASH. Treści chronione DRM nie da się ani zapisać, ani nagrać. Gdy strona nie udostępnia pliku, zostaje nagrywanie podczas odtwarzania.</span><span class="en">Most: video files on pages, popular video and music services, HLS and DASH streams. DRM-protected content can be neither saved nor recorded. When a page offers no file, you can record it while it plays.</span></p></details>
+  <details><summary><span class="pl">Jak zaktualizować?</span><span class="en">How do I update?</span></summary><p><span class="pl">Pobierz nową wersję z tej strony i zainstaluj na starą. Dane i ustawienia zostają.</span><span class="en">Download the new version here and install it over the old one. Data and settings stay.</span></p></details>
+  <details><summary><span class="pl">Dlaczego Android tylko ARM64?</span><span class="en">Why only ARM64 on Android?</span></summary><p><span class="pl">To prawie wszystkie telefony z ostatnich lat. Starsze 32-bitowe urządzenia i emulatory na komputerze nie są obsługiwane.</span><span class="en">That covers almost every phone from recent years. Older 32-bit devices and PC emulators are not supported.</span></p></details>
+ </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+ <span>© 2026 Mateusz Kanik · <a href="https://kanik.dev">kanik.dev</a></span>
+ <span><span class="pl">Kod źródłowy i licencje:</span><span class="en">Source code and licenses:</span> <a href="https://github.com/m6a6t6i-hue/Mytify">Mytify (MIT)</a> · <a href="https://github.com/m6a6t6i-hue/Myhrome">Myhrome (GPLv3)</a></span>
+</div></footer>
+
+<dialog id="lb"><button type="button" aria-label="Zamknij">✕</button><img alt=""></dialog>
+
+<script>
+{
+ const root=document.documentElement;
+ let saved=null;try{saved=localStorage.getItem('myappz-lang')}catch(e){}
+ const want=location.hash==='#en'?'en':location.hash==='#pl'?'pl':saved||(/^pl/i.test(navigator.language||'pl')?'pl':'en');
+ const setLang=l=>{root.dataset.l=l;root.lang=l;for(const b of document.querySelectorAll('.lang button'))b.setAttribute('aria-pressed',String(b.dataset.set===l));try{localStorage.setItem('myappz-lang',l)}catch(e){}};
+ setLang(want);
+ for(const b of document.querySelectorAll('.lang button'))b.addEventListener('click',()=>setLang(b.dataset.set));
+ // tabs
+ for(const list of document.querySelectorAll('[role=tablist]')){
+  const tabs=[...list.querySelectorAll('[role=tab]')];
+  const pick=t=>{for(const x of tabs){const on=x===t;x.setAttribute('aria-selected',String(on));x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on;}};
+  tabs.forEach((t,i)=>{t.addEventListener('click',()=>pick(t));t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];pick(n);n.focus();}});});
+  pick(tabs[0]);
+ }
+ // galleries
+ for(const b of document.querySelectorAll('.galnav button'))b.addEventListener('click',()=>{const g=document.getElementById(b.dataset.gal);g.scrollBy({left:Number(b.dataset.dir)*Math.max(280,g.clientWidth*.7),behavior:'smooth'});});
+ for(const g of document.querySelectorAll('.gal'))g.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();g.scrollBy({left:(e.key==='ArrowRight'?1:-1)*Math.max(280,g.clientWidth*.7),behavior:'smooth'});}});
+ // lightbox
+ const lb=document.getElementById('lb'),lbImg=lb.querySelector('img');
+ for(const s of document.querySelectorAll('.shot[data-full]'))s.addEventListener('click',()=>{lbImg.src=s.dataset.full;lbImg.alt=s.querySelector('img')?.alt||'';try{lb.showModal()}catch(e){window.open(s.dataset.full)}});
+ lb.querySelector('button').addEventListener('click',()=>lb.close());
+ lb.addEventListener('click',e=>{if(e.target===lb)lb.close();});
+}
+</script>
+</body>
+</html>

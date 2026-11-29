@@ -1,0 +1,37 @@
+name: Pliki do pobrania
+# Copies the newest Mytify and Myhrome builds into this repository's latest release under fixed names,
+# so the site links (releases/latest/download/NAME) never change.
+on:
+  schedule: [{ cron: "17 */3 * * *" }]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: files, cancel-in-progress: false }
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - name: Pobierz najnowsze kompilacje
+        run: |
+          set -e
+          mkdir -p out && cd out
+          gh release download build-latest -R m6a6t6i-hue/Myhrome -p '*.apk' -p '*Setup.exe' --clobber
+          mv -f *.apk Myhrome.apk && mv -f *Setup.exe Myhrome-Setup.exe
+          git clone -q --depth 1 -b builds-android https://github.com/m6a6t6i-hue/Mytify.git a
+          cp a/app-release.apk Mytify.apk
+          git clone -q --depth 1 -b builds-windows https://github.com/m6a6t6i-hue/Mytify.git w
+          cp "$(ls w/Mytify-*-Setup.exe | sort -V | tail -1)" Mytify-Setup.exe
+          rm -rf a w
+          sha256sum Mytify.apk Mytify-Setup.exe Myhrome.apk Myhrome-Setup.exe > SHA256SUMS.txt
+          ls -la
+      - name: Nowe wydanie, gdy coś się zmieniło
+        run: |
+          set -e
+          cd out
+          old=$(gh release download -R "$GITHUB_REPOSITORY" -p SHA256SUMS.txt -O - 2>/dev/null || true)
+          if [ "$old" = "$(cat SHA256SUMS.txt)" ]; then echo "Bez zmian"; exit 0; fi
+          tag="pliki-$(date -u +%Y%m%d-%H%M)"
+          gh release create "$tag" -R "$GITHUB_REPOSITORY" --latest -t "Myappz $(date -u +%Y-%m-%d)" -n "Najnowsze wersje Mytify i Myhrome. Sumy kontrolne w SHA256SUMS.txt." Mytify.apk Mytify-Setup.exe Myhrome.apk Myhrome-Setup.exe SHA256SUMS.txt
+          # keep the three newest releases
+          gh release list -R "$GITHUB_REPOSITORY" --limit 50 --json tagName,createdAt -q 'sort_by(.createdAt)|reverse|.[3:]|.[].tagName' | while read t; do gh release delete "$t" -R "$GITHUB_REPOSITORY" -y --cleanup-tag; done
