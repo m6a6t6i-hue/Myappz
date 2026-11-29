@@ -1,13 +1,13 @@
 {
   "myhrome-android": {
-    "version": "0.3.0",
-    "build": "42",
-    "date": "2026-11-29T16:39:21Z"
+    "version": "0.3.2",
+    "build": "44",
+    "date": "2026-11-29T20:25:23Z"
   },
   "myhrome-windows": {
-    "version": "0.3.0",
-    "build": "42",
-    "date": "2026-11-29T16:39:21Z"
+    "version": "0.3.2",
+    "build": "44",
+    "date": "2026-11-29T20:25:23Z"
   },
   "mytify-android": {
     "version": "0.29.7",
@@ -19,5 +19,5 @@
     "build": "",
     "date": "2026-11-29T12:36:13Z"
   },
-  "releaseTag": "pliki-20261129-1714"
+  "releaseTag": "pliki-20261129-204015"
 }
