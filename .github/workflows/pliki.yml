@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency: { group: files, cancel-in-progress: false }
 jobs:
   mirror:
