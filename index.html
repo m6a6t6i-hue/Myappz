@@ -404,11 +404,37 @@ dialog button{position:fixed;top:14px;right:14px;width:48px;height:48px;border-r
  for(const g of document.querySelectorAll('.gal'))g.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();g.scrollBy({left:(e.key==='ArrowRight'?1:-1)*Math.max(280,g.clientWidth*.7),behavior:'smooth'});}});
  // versions next to the downloads
  const fmt=(d,l)=>{try{return new Date(d).toLocaleDateString(l==='en'?'en-GB':'pl-PL',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
- let vers=null;
- const showVers=()=>{if(!vers)return;const l=root.dataset.l;for(const el of document.querySelectorAll('.ver')){const v=vers[el.dataset.k];if(!v||!v.version){el.textContent='';continue;}
-   const fresh=Date.now()-new Date(v.date).getTime()<7*864e5;el.textContent=(l==='en'?'Version ':'Wersja ')+v.version+(v.build?' ('+(l==='en'?'build ':'kompilacja ')+v.build+')':'')+' · '+fmt(v.date,l);
-   if(fresh){const b=document.createElement('em');b.textContent=l==='en'?'new':'nowa';el.append(b);}}};
- fetch('versions.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{vers=j;showVers();}).catch(()=>{});
+ let vers={},mirrorTag=null,live={},loading=true;
+ const mirrorNames={'mytify-windows':'Mytify-Setup.exe','mytify-android':'Mytify.apk','myhrome-windows':'Myhrome-Setup.exe','myhrome-android':'Myhrome.apk'};
+ const showVers=()=>{const l=root.dataset.l;for(const el of document.querySelectorAll('.ver')){
+   const k=el.dataset.k,v=live[k]||vers[k],link=el.closest('.dlrow').querySelector('a');
+   if(live[k])link.href=live[k].url;
+   else if(mirrorTag)link.href='https://github.com/m6a6t6i-hue/Myappz/releases/download/'+encodeURIComponent(mirrorTag)+'/'+mirrorNames[k];
+   if(!v||!v.version){el.textContent=loading?(l==='en'?'Checking version…':'Sprawdzanie wersji…'):(l==='en'?'Version unavailable':'Wersja niedostępna');continue;}
+   const date=Date.parse(v.date),fresh=Number.isFinite(date)&&Date.now()-date<7*864e5;
+   el.textContent=(l==='en'?'Version ':'Wersja ')+v.version+(v.build?' ('+(l==='en'?'build ':'kompilacja ')+v.build+')':'')+(Number.isFinite(date)?' · '+fmt(v.date,l):'');
+   if(fresh){const b=document.createElement('em');b.textContent=l==='en'?'new':'nowa';el.append(b);}
+ }};
+ const json=async url=>{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json();};
+ const refreshVersions=async()=>{
+   try{const j=await json('versions.json');if(j&&typeof j==='object'){vers=j;mirrorTag=typeof j.releaseTag==='string'?j.releaseTag:null;}}catch(e){}
+   loading=false;showVers();
+   // Prefer the actual complete Myhrome build, without waiting for the mirror.
+   // A failed API request or a release still being built keeps the mirrored links.
+   try{
+     const r=await json('https://api.github.com/repos/m6a6t6i-hue/Myhrome/releases/tags/build-latest');
+     if(r.draft||!Array.isArray(r.assets))return;
+     const apk=r.assets.find(a=>a.state==='uploaded'&&/^Myhrome-\d+\.\d+\.\d+-arm64\.apk$/.test(a.name));
+     const exe=r.assets.find(a=>a.state==='uploaded'&&/^Myhrome-\d+\.\d+\.\d+-Setup\.exe$/.test(a.name));
+     if(!apk||!exe)return;
+     const av=apk.name.match(/^Myhrome-(\d+\.\d+\.\d+)-/)[1],wv=exe.name.match(/^Myhrome-(\d+\.\d+\.\d+)-/)[1];
+     if(av!==wv)return;
+     const prefix='https://github.com/m6a6t6i-hue/Myhrome/releases/download/build-latest/';
+     live={'myhrome-android':{version:av,date:apk.updated_at||r.published_at,url:prefix+apk.name},'myhrome-windows':{version:wv,date:exe.updated_at||r.published_at,url:prefix+exe.name}};
+     showVers();
+   }catch(e){}
+ };
+ showVers();refreshVersions();
  for(const b of document.querySelectorAll('.lang button'))b.addEventListener('click',showVers);
  // lightbox
  const lb=document.getElementById('lb'),lbImg=lb.querySelector('img');

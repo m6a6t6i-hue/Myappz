@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Tylko pliki strony
-        run: mkdir -p _site && cp -r index.html img _site/ && touch _site/.nojekyll
+        run: mkdir -p _site && cp -r index.html versions.json img _site/ && if [ -f CNAME ]; then cp CNAME _site/; fi && touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v4
         with: { path: _site }
       - id: d

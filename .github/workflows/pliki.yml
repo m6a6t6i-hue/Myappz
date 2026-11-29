@@ -2,7 +2,10 @@ name: Pliki do pobrania
 # Copies the newest Mytify and Myhrome builds into this repository's latest release under fixed names,
 # so the site links (releases/latest/download/NAME) never change.
 on:
-  schedule: [{ cron: "17 */3 * * *" }]
+  schedule: [{ cron: "2,17,32,47 * * * *" }]
+  push:
+    branches: [main]
+    paths: ['.github/workflows/pliki.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -18,15 +21,17 @@ jobs:
           set -e
           mkdir -p out && cd out
           # a build may be replacing its files right now: then try again on the next run
+          hrelease=$(gh release view build-latest -R m6a6t6i-hue/Myhrome --json databaseId,targetCommitish,publishedAt)
           if ! gh release download build-latest -R m6a6t6i-hue/Myhrome -p '*.apk' -p '*Setup.exe' --clobber || ! ls *.apk *Setup.exe >/dev/null 2>&1; then echo "Myhrome: kompilacja w toku, spróbuję później"; echo "skip=1" >> "$GITHUB_ENV"; exit 0; fi
+          if [ "$hrelease" != "$(gh release view build-latest -R m6a6t6i-hue/Myhrome --json databaseId,targetCommitish,publishedAt)" ]; then echo "Myhrome: wydanie zmieniło się podczas pobierania"; echo "skip=1" >> "$GITHUB_ENV"; exit 0; fi
           mv -f *.apk Myhrome.apk && mv -f *Setup.exe Myhrome-Setup.exe
           git clone -q --depth 1 -b builds-android https://github.com/m6a6t6i-hue/Mytify.git a
           cp a/app-release.apk Mytify.apk
           git clone -q --depth 1 -b builds-windows https://github.com/m6a6t6i-hue/Mytify.git w
           cp "$(ls w/Mytify-*-Setup.exe | sort -V | tail -1)" Mytify-Setup.exe
           # versions and build dates shown next to the download buttons
-          hsha=$(gh release view build-latest -R m6a6t6i-hue/Myhrome --json targetCommitish -q .targetCommitish)
-          hdate=$(gh release view build-latest -R m6a6t6i-hue/Myhrome --json publishedAt -q .publishedAt)
+          hsha=$(jq -r .targetCommitish <<< "$hrelease")
+          hdate=$(jq -r .publishedAt <<< "$hrelease")
           hgradle=$(gh api "repos/m6a6t6i-hue/Myhrome/contents/android/app/build.gradle?ref=$hsha" -q .content | base64 -d)
           hname=$(echo "$hgradle" | grep -oP "versionName '\K[^']+")
           hcode=$(echo "$hgradle" | grep -oP 'versionCode \K[0-9]+')
@@ -50,18 +55,24 @@ jobs:
           set -e
           cd out
           old=$(gh release download -R "$GITHUB_REPOSITORY" -p SHA256SUMS.txt -O - 2>/dev/null || true)
-          have=$(gh api "repos/$GITHUB_REPOSITORY/contents/versions.json" -q .content 2>/dev/null | base64 -d 2>/dev/null || true)
-          if [ "$old" = "$(cat SHA256SUMS.txt)" ] && [ "$have" = "$(cat versions.json)" ]; then echo "Bez zmian"; exit 0; fi
           if [ "$old" = "$(cat SHA256SUMS.txt)" ]; then
-            git clone -q --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/$GITHUB_REPOSITORY.git" site && cp versions.json site/ && (cd site && git add versions.json && git -c user.name=myappz-bot -c user.email=bot@users.noreply.github.com commit -qm "Wersje plików do pobrania" && git push -q && gh workflow run pages.yml -R "$GITHUB_REPOSITORY") || true
-            exit 0
+            tag=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName)
+          else
+            tag="pliki-$(date -u +%Y%m%d-%H%M%S)"
+            gh release create "$tag" -R "$GITHUB_REPOSITORY" --latest -t "Myappz $(date -u +%Y-%m-%d)" -n "Najnowsze wersje Mytify i Myhrome. Sumy kontrolne w SHA256SUMS.txt." Mytify.apk Mytify-Setup.exe Myhrome.apk Myhrome-Setup.exe SHA256SUMS.txt
           fi
-          tag="pliki-$(date -u +%Y%m%d-%H%M)"
-          # the site reads versions.json from the repository
+          # Publish metadata only after the referenced release and files exist.
+          jq --arg tag "$tag" '. + {releaseTag: $tag}' versions.json > versions.tmp
+          mv versions.tmp versions.json
           git clone -q --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/$GITHUB_REPOSITORY.git" site
           cp versions.json site/versions.json
-          (cd site && git add versions.json && git -c user.name=myappz-bot -c user.email=bot@users.noreply.github.com commit -qm "Wersje plików do pobrania" && git push -q && gh workflow run pages.yml -R "$GITHUB_REPOSITORY") || true
-          rm -rf site
-          gh release create "$tag" -R "$GITHUB_REPOSITORY" --latest -t "Myappz $(date -u +%Y-%m-%d)" -n "Najnowsze wersje Mytify i Myhrome. Sumy kontrolne w SHA256SUMS.txt." Mytify.apk Mytify-Setup.exe Myhrome.apk Myhrome-Setup.exe SHA256SUMS.txt
-          # keep the three newest releases
-          gh release list -R "$GITHUB_REPOSITORY" --limit 50 --json tagName,createdAt -q 'sort_by(.createdAt)|reverse|.[3:]|.[].tagName' | while read t; do gh release delete "$t" -R "$GITHUB_REPOSITORY" -y --cleanup-tag; done
+          cd site
+          git add versions.json
+          if ! git diff --cached --quiet; then
+            git -c user.name=myappz-bot -c user.email=bot@users.noreply.github.com commit -qm "Wersje plików do pobrania"
+            git push -q
+            gh workflow run pages.yml -R "$GITHUB_REPOSITORY"
+          fi
+          cd ..
+          # Keep recent mirrors, including the previous published links.
+          gh release list -R "$GITHUB_REPOSITORY" --limit 50 --json tagName,createdAt -q 'sort_by(.createdAt)|reverse|.[5:]|.[].tagName' | while read t; do gh release delete "$t" -R "$GITHUB_REPOSITORY" -y --cleanup-tag; done
