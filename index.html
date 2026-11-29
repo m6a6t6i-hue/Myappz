@@ -44,6 +44,8 @@ p{margin:0}
 .btn svg{width:20px;height:20px;flex:none}
 .btn.mt{background:var(--mt);color:var(--on-mt)}
 .btn.mh{background:var(--mh);color:var(--on-mh)}
+.btn.soon{border:1.5px dashed #ffffff40;color:var(--mut);background:none;cursor:default}
+.btn.soon:hover{filter:none}
 .btn.ghost{border-color:#ffffff26;color:var(--ink);background:#ffffff08}
 .btn:hover{filter:brightness(1.08)}
 .btn:focus-visible,.lang button:focus-visible,.tabs button:focus-visible,.shot:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
@@ -166,6 +168,7 @@ dialog button{position:fixed;top:14px;right:14px;width:48px;height:48px;border-r
   <div class="cta">
    <a class="btn mt" href="#mytify"><img src="img/mytify-logo.png" alt="" width="22" height="22" style="filter:brightness(0) saturate(100%)">Mytify</a>
    <a class="btn mh" href="#myhrome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4 4.5 4 13.5 0 18M12 3c-4 4.5-4 13.5 0 18"/></svg>Myhrome</a>
+   <span class="btn soon" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="pl">Więcej wkrótce…</span><span class="en">More to come…</span></span>
    <a class="btn ghost" href="#pobierz"><span class="pl">Pobierz</span><span class="en">Download</span></a>
   </div>
   <div class="facts"><span><b>Windows</b> 10 / 11</span><span><b>Android</b> <span class="pl">telefony ARM64</span><span class="en">ARM64 phones</span></span><span><b>PL</b> / <b>EN</b></span></div>
