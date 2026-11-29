@@ -53,14 +53,14 @@ jobs:
           have=$(gh api "repos/$GITHUB_REPOSITORY/contents/versions.json" -q .content 2>/dev/null | base64 -d 2>/dev/null || true)
           if [ "$old" = "$(cat SHA256SUMS.txt)" ] && [ "$have" = "$(cat versions.json)" ]; then echo "Bez zmian"; exit 0; fi
           if [ "$old" = "$(cat SHA256SUMS.txt)" ]; then
-            git clone -q --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/$GITHUB_REPOSITORY.git" site && cp versions.json site/ && (cd site && git add versions.json && git -c user.name=myappz-bot -c user.email=bot@users.noreply.github.com commit -qm "Wersje plików do pobrania" && git push -q) || true
+            git clone -q --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/$GITHUB_REPOSITORY.git" site && cp versions.json site/ && (cd site && git add versions.json && git -c user.name=myappz-bot -c user.email=bot@users.noreply.github.com commit -qm "Wersje plików do pobrania" && git push -q && gh workflow run pages.yml -R "$GITHUB_REPOSITORY") || true
             exit 0
           fi
           tag="pliki-$(date -u +%Y%m%d-%H%M)"
           # the site reads versions.json from the repository
           git clone -q --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/$GITHUB_REPOSITORY.git" site
           cp versions.json site/versions.json
-          (cd site && git add versions.json && git -c user.name=myappz-bot -c user.email=bot@users.noreply.github.com commit -qm "Wersje plików do pobrania" && git push -q) || true
+          (cd site && git add versions.json && git -c user.name=myappz-bot -c user.email=bot@users.noreply.github.com commit -qm "Wersje plików do pobrania" && git push -q && gh workflow run pages.yml -R "$GITHUB_REPOSITORY") || true
           rm -rf site
           gh release create "$tag" -R "$GITHUB_REPOSITORY" --latest -t "Myappz $(date -u +%Y-%m-%d)" -n "Najnowsze wersje Mytify i Myhrome. Sumy kontrolne w SHA256SUMS.txt." Mytify.apk Mytify-Setup.exe Myhrome.apk Myhrome-Setup.exe SHA256SUMS.txt
           # keep the three newest releases
