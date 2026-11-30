@@ -30,11 +30,14 @@ jobs:
           previousTag=$(jq -r '.releaseTag // empty' previous.json)
           test -n "$previousTag"
           gh release download "$previousTag" -R "$GITHUB_REPOSITORY" -p 'Myhrome.apk' -p 'Myhrome-Setup.exe' --clobber
-          gh release view build-latest -R m6a6t6i-hue/Myhrome --json assets > upstream.json || echo '{"assets":[]}' > upstream.json
+          gh api repos/m6a6t6i-hue/Myhrome/releases/tags/build-latest > upstream.json || echo '{"assets":[]}' > upstream.json
           python - <<'PY'
-          import json, re, subprocess, pathlib
+          import json, re, subprocess, pathlib, hashlib
           meta = json.load(open('previous.json'))
-          assets = json.load(open('upstream.json')).get('assets', [])
+          release = json.load(open('upstream.json'))
+          assets = [] if release.get('draft') else release.get('assets', [])
+          def digest(path):
+              with open(path, 'rb') as stream: return hashlib.file_digest(stream, 'sha256').hexdigest()
           for key, pattern, target in [
               ('myhrome-android', r'Myhrome-(\d+\.\d+\.\d+)-arm64\.apk', 'Myhrome.apk'),
               ('myhrome-windows', r'Myhrome-(\d+\.\d+\.\d+)-Setup\.exe', 'Myhrome-Setup.exe')]:
@@ -44,14 +47,26 @@ jobs:
               version, asset = max(candidates, key=lambda x: ver(x[0]))
               old = meta.get(key, {})
               if old.get('version') and ver(version) < ver(old['version']): continue
+              expected = asset.get('digest') or ''
+              if not re.fullmatch(r'sha256:[0-9a-f]{64}', expected):
+                  print('Keeping previous mirror: upstream SHA-256 missing', key)
+                  continue
               path = pathlib.Path(asset['name'])
-              result = subprocess.run(['gh','release','download','build-latest','-R','m6a6t6i-hue/Myhrome','-p',asset['name'],'--clobber'], timeout=180)
-              if result.returncode == 0 and path.is_file() and path.stat().st_size == asset['size']:
-                  path.replace(target)
-                  meta[key] = {'version':version,'build':old.get('build','') if version == old.get('version') else '', 'date':asset.get('updatedAt') or asset.get('createdAt')}
-              else:
+              try:
+                  if pathlib.Path(target).is_file() and digest(target) == expected[7:]:
+                      ok = True
+                  else:
+                      result = subprocess.run(['gh','release','download','build-latest','-R','m6a6t6i-hue/Myhrome','-p',asset['name'],'--clobber'], timeout=180)
+                      ok = result.returncode == 0 and path.is_file() and path.stat().st_size == asset['size'] and digest(path) == expected[7:]
+                      if ok: path.replace(target)
+                  if ok:
+                      meta[key] = {'version':version,'build':old.get('build','') if version == old.get('version') else '', 'date':asset.get('updated_at') or asset.get('created_at'), 'sha256':expected[7:]}
+                  else:
+                      print('Keeping previous mirror: checksum or download failed', key)
+              except (subprocess.TimeoutExpired, OSError):
+                  print('Keeping previous mirror: download timeout or I/O error', key)
+              finally:
                   path.unlink(missing_ok=True)
-                  print('Keeping previous mirror for', key)
           json.dump(meta, open('myhrome.json','w'))
           PY
           git clone -q --depth 1 -b builds-android https://github.com/m6a6t6i-hue/Mytify.git a

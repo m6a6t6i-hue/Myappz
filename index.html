@@ -414,6 +414,7 @@ dialog button{position:fixed;top:14px;right:14px;width:48px;height:48px;border-r
    const date=Date.parse(v.date),fresh=Number.isFinite(date)&&Date.now()-date<7*864e5;
    el.textContent=(l==='en'?'Version ':'Wersja ')+v.version+(v.build?' ('+(l==='en'?'build ':'kompilacja ')+v.build+')':'')+(Number.isFinite(date)?' · '+fmt(v.date,l):'');
    if(fresh){const b=document.createElement('em');b.textContent=l==='en'?'new':'nowa';el.append(b);}
+   if(k.startsWith('myhrome-')&&/^[0-9a-f]{64}$/.test(v.sha256||'')){const a=document.createElement('button');a.type='button';a.textContent='SHA-256';a.title=l==='en'?'Copy file checksum':'Kopiuj sumę kontrolną pliku';a.style.cssText='font:inherit;color:inherit;background:transparent;border:0;text-decoration:underline;cursor:pointer;margin-left:8px;padding:0';a.onclick=async()=>{try{await navigator.clipboard.writeText(v.sha256);a.textContent=l==='en'?'Copied':'Skopiowano';}catch{window.prompt('SHA-256',v.sha256);}};el.append(a);}
  }};
  const json=async url=>{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json();};
  const refreshVersions=async()=>{
@@ -429,7 +430,7 @@ dialog button{position:fixed;top:14px;right:14px;width:48px;height:48px;border-r
        const best=r.assets.filter(a=>a.state==='uploaded'&&a.size>0&&pattern.test(a.name))
          .map(a=>({a,version:a.name.match(pattern)[1]})).sort((a,b)=>cmp(b.version,a.version))[0];
        if(best&&(!vers[k]?.version||cmp(best.version,vers[k].version)>=0)){
-         live[k]={version:best.version,date:best.a.updated_at||r.published_at,url:'https://github.com/m6a6t6i-hue/Myhrome/releases/download/build-latest/'+best.a.name};
+         live[k]={version:best.version,sha256:/^sha256:[0-9a-f]{64}$/.test(best.a.digest||'')?best.a.digest.slice(7):null,date:best.a.updated_at||r.published_at,url:'https://github.com/m6a6t6i-hue/Myhrome/releases/download/build-latest/'+best.a.name};
        }
      }
      showVers();
