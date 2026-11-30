@@ -1,8 +1,8 @@
 {
   "myhrome-android": {
-    "version": "0.6.6",
+    "version": "0.6.9",
     "build": "",
-    "date": "2026-11-30T10:43:57Z"
+    "date": "2026-11-30T11:50:25Z"
   },
   "myhrome-windows": {
     "version": "0.4.3",
@@ -19,5 +19,5 @@
     "build": "",
     "date": "2026-11-29T12:36:13Z"
   },
-  "releaseTag": "pliki-20261130-114402"
+  "releaseTag": "pliki-20261130-115040"
 }
