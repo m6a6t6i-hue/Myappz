@@ -419,18 +419,19 @@ dialog button{position:fixed;top:14px;right:14px;width:48px;height:48px;border-r
  const refreshVersions=async()=>{
    try{const j=await json('versions.json');if(j&&typeof j==='object'){vers=j;mirrorTag=typeof j.releaseTag==='string'?j.releaseTag:null;}}catch(e){}
    loading=false;showVers();
-   // Prefer the actual complete Myhrome build, without waiting for the mirror.
-   // A failed API request or a release still being built keeps the mirrored links.
+   // Each platform follows its newest successfully uploaded asset independently.
+   // Immutable archives retain the downloads if the shared release changes later.
    try{
      const r=await json('https://api.github.com/repos/m6a6t6i-hue/Myhrome/releases/tags/build-latest');
      if(r.draft||!Array.isArray(r.assets))return;
-     const apk=r.assets.find(a=>a.state==='uploaded'&&/^Myhrome-\d+\.\d+\.\d+-arm64\.apk$/.test(a.name));
-     const exe=r.assets.find(a=>a.state==='uploaded'&&/^Myhrome-\d+\.\d+\.\d+-Setup\.exe$/.test(a.name));
-     if(!apk||!exe)return;
-     const av=apk.name.match(/^Myhrome-(\d+\.\d+\.\d+)-/)[1],wv=exe.name.match(/^Myhrome-(\d+\.\d+\.\d+)-/)[1];
-     if(av!==wv)return;
-     const prefix='https://github.com/m6a6t6i-hue/Myhrome/releases/download/build-latest/';
-     live={'myhrome-android':{version:av,date:apk.updated_at||r.published_at,url:prefix+apk.name},'myhrome-windows':{version:wv,date:exe.updated_at||r.published_at,url:prefix+exe.name}};
+     const cmp=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];return 0;};
+     for(const [k,pattern] of [['myhrome-android',/^Myhrome-(\d+\.\d+\.\d+)-arm64\.apk$/],['myhrome-windows',/^Myhrome-(\d+\.\d+\.\d+)-Setup\.exe$/]]){
+       const best=r.assets.filter(a=>a.state==='uploaded'&&a.size>0&&pattern.test(a.name))
+         .map(a=>({a,version:a.name.match(pattern)[1]})).sort((a,b)=>cmp(b.version,a.version))[0];
+       if(best&&(!vers[k]?.version||cmp(best.version,vers[k].version)>=0)){
+         live[k]={version:best.version,date:best.a.updated_at||r.published_at,url:'https://github.com/m6a6t6i-hue/Myhrome/releases/download/build-latest/'+best.a.name};
+       }
+     }
      showVers();
    }catch(e){}
  };
