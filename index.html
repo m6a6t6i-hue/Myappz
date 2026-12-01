@@ -186,6 +186,34 @@ dialog button{position:fixed;top:14px;right:14px;width:48px;height:48px;border-r
 #myhrome-download{scroll-margin-top:20px}
 @media(max-width:600px){.mh-theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mh-change{grid-template-columns:84px 1fr}.mh-phone-pair{gap:9px}}
 .product-faq{padding:28px 0 0;margin-top:32px;border-top:1px solid var(--line);scroll-margin-top:20px}.product-faq h3{font-size:clamp(22px,2.4vw,27px);margin-bottom:10px}.product-questions{max-width:85ch}.product-faq summary{font-size:16px}.product-faq details p{font-size:15px}
+/* Bug reporting */
+.report{padding:clamp(42px,6vw,80px) 0;border-top:1px solid #ffffff0a}
+.report-intro{margin:12px 0 24px}
+.report-form{max-width:780px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,30px)}
+.report-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.report-fields label{display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:600}
+.report-form input:not([type=file]):not([type=hidden]),.report-form select,.report-form textarea{width:100%;border:1px solid #3b414a;border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-weight:400;padding:11px 12px;min-height:44px}
+.report-form textarea{resize:vertical;min-height:138px}
+.report-form :is(input,textarea,select,button):focus-visible{outline:2px solid var(--mh);outline-offset:2px}
+.report-wide{grid-column:1/-1}
+.report-files{border:0;padding:0;margin:0;min-width:0}
+.report-files legend{font-size:14px;font-weight:600;padding:0;margin:0 0 5px}
+.report-help{font-size:13px;color:var(--mut);margin:7px 0 10px}
+.report-file{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.report-file-picker{flex:1;position:relative;padding:10px 12px;border:1px dashed #555d67;border-radius:10px;cursor:pointer;background:var(--bg)}
+.report-file-picker:focus-within{outline:2px solid var(--mh)}
+.report-file-picker input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.report-file-caption{color:var(--mh)}
+.report-file-name{font-weight:400;color:var(--mut);overflow-wrap:anywhere}
+.report-remove,.report-add{font:inherit;font-size:14px;color:var(--mh);background:transparent;border:1px solid var(--line);border-radius:9px;min-height:40px;padding:7px 12px;cursor:pointer}
+.report-remove{font-size:22px;min-width:42px}
+.report-error{color:#ffb4a9;font-size:14px;margin:6px 0}
+.report-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px}
+.report-actions .report-help{margin:0}
+.report-product-link{margin:14px 0 0;font-size:14px}
+.report-product-link a{color:var(--mh)}
+.report [hidden]{display:none!important}
+@media(max-width:600px){.report-fields{grid-template-columns:1fr;gap:14px}.report-actions .btn{width:100%;justify-content:center}}
 </style>
 </head>
 <body>
@@ -196,6 +224,7 @@ dialog button{position:fixed;top:14px;right:14px;width:48px;height:48px;border-r
   <a href="#mytify">Mytify</a><a href="#myhrome">Myhrome</a>
   <a href="#pobierz"><span class="pl">Pobierz</span><span class="en">Download</span></a>
   <a href="#pytania"><span class="pl">Pytania</span><span class="en">FAQ</span></a>
+  <a href="#zglos-blad"><span class="pl">Zgłoś błąd</span><span class="en">Report a bug</span></a>
  </nav>
  <div class="lang" role="group" aria-label="Język / Language"><button type="button" data-set="pl" aria-pressed="true">PL</button><button type="button" data-set="en" aria-pressed="false">EN</button></div>
 </div></header>
@@ -300,7 +329,7 @@ dialog button{position:fixed;top:14px;right:14px;width:48px;height:48px;border-r
  </div>
  <div class="faq product-faq" id="mytify-faq"><h3><span class="pl">Pytania o Mytify</span><span class="en">Mytify questions</span></h3><div class="product-questions"><details><summary><span class="pl">Czy mogę słuchać muzyki bez internetu?</span><span class="en">Can I listen offline?</span></summary><p><span class="pl">Tak, pliki zapisane na urządzeniu działają bez internetu. Radio i zdalne źródła wymagają połączenia.</span><span class="en">Yes, files stored on your device work offline. Radio and remote sources require a connection.</span></p></details>
 <details><summary><span class="pl">Jak przenieść muzykę z komputera na telefon?</span><span class="en">How do I move music from PC to phone?</span></summary><p><span class="pl">Na komputerze wybierz Połącz telefon, a w aplikacji mobilnej Dodaj → Z komputera. Zeskanuj kod QR i wybierz albumy lub playlisty do skopiowania.</span><span class="en">On your PC choose Connect phone, and in the mobile app choose Add → From computer. Scan the QR code and select albums or playlists to copy.</span></p></details>
-<details><summary><span class="pl">Czy Mytify działa w samochodzie?</span><span class="en">Does Mytify work in the car?</span></summary><p><span class="pl">Tak, wersja na Androida obsługuje Android Auto, w tym bibliotekę, playlisty i wyszukiwanie głosowe.</span><span class="en">Yes, the Android version supports Android Auto, including library, playlists and voice search.</span></p></details></div></div>
+<details><summary><span class="pl">Czy Mytify działa w samochodzie?</span><span class="en">Does Mytify work in the car?</span></summary><p><span class="pl">Tak, wersja na Androida obsługuje Android Auto, w tym bibliotekę, playlisty i wyszukiwanie głosowe.</span><span class="en">Yes, the Android version supports Android Auto, including library, playlists and voice search.</span></p></details><p class="report-product-link"><a href="#zglos-blad" data-report-app="Mytify"><span class="pl">Zgłoś błąd w Mytify</span><span class="en">Report a bug in Mytify</span></a></p></div></div>
  </div></section>
 
 <!-- ============ MYHROME ============ -->
@@ -365,7 +394,7 @@ dialog button{position:fixed;top:14px;right:14px;width:48px;height:48px;border-r
 <details><summary><span class="pl">Czy wszystko synchronizuje się automatycznie?</span><span class="en">Does everything sync automatically?</span></summary><p><span class="pl">Nie. Wybierasz uprawnienia sparowanych urządzeń i osobno włączasz automatyczną wymianę zakładek lub historii. Hasła, reguły pobierania i kolorowe motywy pozostają lokalne.</span><span class="en">No. Choose permissions for paired devices and separately enable automatic bookmark or history exchange. Passwords, download rules and colour themes stay local.</span></p></details>
 <details><summary><span class="pl">Czy animowane motywy obciążają strony?</span><span class="en">Do animated themes slow down websites?</span></summary><p><span class="pl">Animowane tło działa na nowej karcie. Możesz je wyłączyć przez ustawienia animacji lub oszczędzania energii.</span><span class="en">Animated backgrounds run on new tabs. Disable them through animation or battery-saver settings.</span></p></details>
 <details><summary><span class="pl">Czy wszystkie reklamy są blokowane?</span><span class="en">Are all ads blocked?</span></summary><p><span class="pl">Filtry blokują wiele reklam i trackerów, ale strony zmieniają sposób ich wyświetlania. Nie gwarantujemy skuteczności na każdej witrynie.</span><span class="en">Filters block many ads and trackers, but websites change how they serve them. We do not guarantee effectiveness on every site.</span></p></details>
-<details><summary><span class="pl">Czy Myhrome wysyła moje dane do innych urządzeń?</span><span class="en">Does Myhrome send my data to other devices?</span></summary><p><span class="pl">Tylko w ramach włączonych funkcji synchronizacji i przyznanych uprawnień. Hasła pozostają lokalne.</span><span class="en">Only through enabled sync features and granted permissions. Passwords stay local.</span></p></details></div></div>
+<details><summary><span class="pl">Czy Myhrome wysyła moje dane do innych urządzeń?</span><span class="en">Does Myhrome send my data to other devices?</span></summary><p><span class="pl">Tylko w ramach włączonych funkcji synchronizacji i przyznanych uprawnień. Hasła pozostają lokalne.</span><span class="en">Only through enabled sync features and granted permissions. Passwords stay local.</span></p></details><p class="report-product-link"><a href="#zglos-blad" data-report-app="Myhrome"><span class="pl">Zgłoś błąd w Myhrome</span><span class="en">Report a bug in Myhrome</span></a></p></div></div>
  </div></section>
 
 <!-- ============ DOWNLOADS ============ -->
@@ -395,6 +424,41 @@ dialog button{position:fixed;top:14px;right:14px;width:48px;height:48px;border-r
 <details><summary><span class="pl">Czy aplikacje zbierają dane?</span><span class="en">Do the apps collect data?</span></summary><p><span class="pl">Aplikacje nie wymagają konta i nie zawierają reklam ani analityki. Dane są przechowywane lokalnie; funkcje sieciowe możesz uruchamiać według potrzeb.</span><span class="en">The apps require no account and contain no ads or analytics. Data is stored locally; you can use network features when needed.</span></p></details>
 <details><summary><span class="pl">Jak zaktualizować?</span><span class="en">How do I update?</span></summary><p><span class="pl">Pobierz nową wersję z tej strony i zainstaluj na starą. Dane i ustawienia zostają.</span><span class="en">Download the new version here and install it over the old one. Data and settings stay.</span></p></details>
 <details><summary><span class="pl">Dlaczego Android tylko ARM64?</span><span class="en">Why only ARM64 on Android?</span></summary><p><span class="pl">To prawie wszystkie telefony z ostatnich lat. Starsze 32-bitowe urządzenia i emulatory na komputerze nie są obsługiwane.</span><span class="en">That covers almost every phone from recent years. Older 32-bit devices and PC emulators are not supported.</span></p></details></div></div></section>
+<!-- ============ REPORT A BUG ============ -->
+<section class="report" id="zglos-blad"><div class="wrap">
+ <h2><span class="pl">Zgłoś błąd</span><span class="en">Report a bug</span></h2>
+ <p class="lead report-intro"><span class="pl">Coś nie działa? Opisz problem i dołącz zrzuty ekranu.</span><span class="en">Something not working? Describe the problem and attach screenshots.</span></p>
+ <form id="bug-form" class="report-form" action="https://formsubmit.co/mateusz@kanik.dev" method="POST" enctype="multipart/form-data">
+  <input type="hidden" name="_subject" id="bug-subject" value="[MyAppz] Bug report">
+  <input type="hidden" name="_template" value="table">
+  <input type="hidden" name="_url" value="https://myappz.kanik.dev/#zglos-blad">
+  <input type="hidden" name="_next" value="https://myappz.kanik.dev/bug-thanks.html">
+  <div hidden><label>Leave empty <input name="_honey" type="text" tabindex="-1" autocomplete="off"></label></div>
+  <div class="report-fields">
+   <label><span class="pl">Aplikacja</span><span class="en">App</span><select name="Application" id="bug-app" required><option value="" data-pl="Wybierz aplikację" data-en="Choose an app">Wybierz aplikację</option><option value="Mytify">Mytify</option><option value="Myhrome">Myhrome</option><option value="Other" data-pl="Inna aplikacja" data-en="Other app">Inna aplikacja</option></select></label>
+   <label><span class="pl">Platforma</span><span class="en">Platform</span><select name="Platform" id="bug-platform" required><option value="" data-pl="Wybierz platformę" data-en="Choose a platform">Wybierz platformę</option><option>Windows</option><option>Android</option><option>Android Auto</option><option value="Other" data-pl="Inna" data-en="Other">Inna</option></select></label>
+   <label id="bug-other-label" class="report-wide" hidden><span class="pl">Nazwa aplikacji</span><span class="en">App name</span><input type="text" name="Other app" id="bug-other" maxlength="80" disabled></label>
+   <label><span class="pl">Wersja (opcjonalnie)</span><span class="en">Version (optional)</span><input type="text" name="Version" maxlength="60" placeholder="np. 0.9.36" data-placeholder-pl="np. 0.9.36" data-placeholder-en="e.g. 0.9.36"></label>
+   <label><span class="pl">Twój e-mail (opcjonalnie)</span><span class="en">Your email (optional)</span><input name="email" type="email" autocomplete="email" maxlength="254" placeholder="email@example.com"></label>
+   <label class="report-wide"><span class="pl">Opis błędu</span><span class="en">Bug description</span><textarea id="bug-description" name="Description" required rows="6" maxlength="10000" data-placeholder-pl="Co się dzieje? Jak odtworzyć błąd? Co powinno się wydarzyć?" data-placeholder-en="What happens? How can the bug be reproduced? What did you expect?" placeholder="Co się dzieje? Jak odtworzyć błąd? Co powinno się wydarzyć?"></textarea></label>
+   <fieldset class="report-wide report-files"><legend><span class="pl">Zrzuty ekranu (opcjonalnie)</span><span class="en">Screenshots (optional)</span></legend>
+    <p class="report-help"><span class="pl">PNG, JPG lub WEBP · maksymalnie 5 plików, razem do 10 MB.</span><span class="en">PNG, JPG or WEBP · up to 5 files, 10 MB total.</span></p>
+    <div id="bug-files">
+     <div class="report-file" ><label class="report-file-picker"><span class="report-file-caption"><span class="pl">Wybierz obraz</span><span class="en">Choose image</span></span><input type="file" name="screenshot_1" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"  aria-label="Screenshot 1"><span class="report-file-name"></span></label><button class="report-remove" type="button" hidden aria-label="Remove screenshot">×</button></div>
+<div class="report-file" hidden><label class="report-file-picker"><span class="report-file-caption"><span class="pl">Wybierz obraz</span><span class="en">Choose image</span></span><input type="file" name="screenshot_2" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" disabled aria-label="Screenshot 2"><span class="report-file-name"></span></label><button class="report-remove" type="button"  aria-label="Remove screenshot">×</button></div>
+<div class="report-file" hidden><label class="report-file-picker"><span class="report-file-caption"><span class="pl">Wybierz obraz</span><span class="en">Choose image</span></span><input type="file" name="screenshot_3" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" disabled aria-label="Screenshot 3"><span class="report-file-name"></span></label><button class="report-remove" type="button"  aria-label="Remove screenshot">×</button></div>
+<div class="report-file" hidden><label class="report-file-picker"><span class="report-file-caption"><span class="pl">Wybierz obraz</span><span class="en">Choose image</span></span><input type="file" name="screenshot_4" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" disabled aria-label="Screenshot 4"><span class="report-file-name"></span></label><button class="report-remove" type="button"  aria-label="Remove screenshot">×</button></div>
+<div class="report-file" hidden><label class="report-file-picker"><span class="report-file-caption"><span class="pl">Wybierz obraz</span><span class="en">Choose image</span></span><input type="file" name="screenshot_5" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" disabled aria-label="Screenshot 5"><span class="report-file-name"></span></label><button class="report-remove" type="button"  aria-label="Remove screenshot">×</button></div>
+    </div>
+    <button id="bug-add-file" class="report-add" type="button">+ <span class="pl">Dodaj kolejny zrzut</span><span class="en">Add another screenshot</span></button>
+    <p id="bug-file-error" class="report-error" role="alert" hidden></p>
+   </fieldset>
+  </div>
+  <p class="report-help"><span class="pl">Zgłoszenie i załączniki zostaną przekazane e-mailem przez zewnętrzną usługę FormSubmit. Usuń ze zrzutów dane prywatne, hasła i inne poufne informacje.</span><span class="en">Your report and attachments will be sent by email through the external FormSubmit service. Remove private data, passwords and other sensitive information from screenshots.</span> <a href="https://formsubmit.co/privacy.pdf" target="_blank" rel="noopener noreferrer"><span class="pl">Prywatność</span><span class="en">Privacy</span></a>.</p>
+  <div class="report-actions"><button class="btn mh" type="submit" id="bug-submit"><span class="pl">Wyślij zgłoszenie</span><span class="en">Send report</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z M22 2 11 13"/></svg></button><span class="report-help"><span class="pl">Może pojawić się weryfikacja antyspamowa.</span><span class="en">An anti-spam check may appear.</span></span></div>
+  <noscript><p class="report-help"><span class="pl">Włącz JavaScript, aby dodać więcej zrzutów i sprawdzić rozmiary plików.</span><span class="en">Enable JavaScript to add more screenshots and check file sizes.</span></p></noscript>
+ </form>
+ </div></section>
 </main>
 
 <footer><div class="wrap">
@@ -412,6 +476,24 @@ dialog button{position:fixed;top:14px;right:14px;width:48px;height:48px;border-r
  const setLang=l=>{root.dataset.l=l;root.lang=l;for(const b of document.querySelectorAll('.lang button'))b.setAttribute('aria-pressed',String(b.dataset.set===l));try{localStorage.setItem('myappz-lang',l)}catch(e){}};
  setLang(want);
  for(const b of document.querySelectorAll('.lang button'))b.addEventListener('click',()=>setLang(b.dataset.set));
+ // Bug form: ordinary multipart POST with a separate attachment field for each file.
+ const bug=document.getElementById('bug-form'),app=document.getElementById('bug-app'),other=document.getElementById('bug-other'),otherLabel=document.getElementById('bug-other-label'),files=[...bug.querySelectorAll('.report-file')],add=document.getElementById('bug-add-file'),error=document.getElementById('bug-file-error');
+ const t=(p,e)=>root.dataset.l==='en'?e:p;
+ const updateApp=()=>{const show=app.value==='Other';otherLabel.hidden=!show;other.disabled=!show;other.required=show;};
+ const refreshFiles=()=>{for(const r of files){const i=r.querySelector('input'),name=r.querySelector('.report-file-name'),remove=r.querySelector('button');const file=i.files[0];name.textContent=file?file.name+' · '+(file.size/1048576).toFixed(2)+' MB':'';remove.hidden=!file&&r===files[0];i.setAttribute('aria-label',t('Zrzut ekranu ','Screenshot ')+(files.indexOf(r)+1));remove.setAttribute('aria-label',t('Usuń zrzut ekranu','Remove screenshot'));}add.hidden=files.every(r=>!r.hidden);};
+ const validateFiles=()=>{const chosen=files.flatMap(r=>r.hidden?[]:[...r.querySelector('input').files]);let msg='';
+  if(chosen.some(f=>!(/\.(png|jpe?g|webp)$/i.test(f.name))||f.type&&!['image/png','image/jpeg','image/webp'].includes(f.type)))msg=t('Dołącz tylko obrazy PNG, JPG lub WEBP.','Attach only PNG, JPG or WEBP images.');
+  else if(chosen.reduce((n,f)=>n+f.size,0)>10000000)msg=t('Łączny rozmiar zrzutów przekracza 10 MB.','Screenshots exceed 10 MB in total.');
+  error.hidden=!msg;error.textContent=msg;return !msg;};
+ const bugLang=()=>{for(const o of bug.querySelectorAll('option[data-pl]'))o.textContent=t(o.dataset.pl,o.dataset.en);for(const i of bug.querySelectorAll('[data-placeholder-pl]'))i.placeholder=t(i.dataset.placeholderPl,i.dataset.placeholderEn);refreshFiles();validateFiles();};
+ app.addEventListener('change',updateApp);updateApp();
+ for(const a of document.querySelectorAll('[data-report-app]'))a.addEventListener('click',()=>{app.value=a.dataset.reportApp;updateApp();});
+ add.addEventListener('click',()=>{const r=files.find(r=>r.hidden);if(r){r.hidden=false;const i=r.querySelector('input');i.disabled=false;i.focus();refreshFiles();}});
+ for(const r of files){const i=r.querySelector('input');i.addEventListener('change',()=>{refreshFiles();validateFiles();});r.querySelector('button').addEventListener('click',()=>{i.value='';if(r!==files[0]){r.hidden=true;i.disabled=true;}refreshFiles();validateFiles();});}
+ bug.addEventListener('submit',e=>{const desc=document.getElementById('bug-description');if(!desc.value.trim()){e.preventDefault();desc.setCustomValidity(t('Opisz problem.','Describe the problem.'));desc.reportValidity();return;}if(!validateFiles()){e.preventDefault();error.scrollIntoView({block:'nearest'});return;}document.getElementById('bug-subject').value='[MyAppz] '+(app.value==='Other'?other.value.trim().slice(0,80):app.value)+' / '+document.getElementById('bug-platform').value+' — Bug report';});
+ document.getElementById('bug-description').addEventListener('input',e=>e.target.setCustomValidity(''));
+ for(const b of document.querySelectorAll('.lang button'))b.addEventListener('click',bugLang);
+ bugLang();
  // tabs
  for(const list of document.querySelectorAll('[role=tablist]')){
   const tabs=[...list.querySelectorAll('[role=tab]')];
