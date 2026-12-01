@@ -14,12 +14,14 @@
   "mytify-android": {
     "version": "0.29.7",
     "build": "56",
-    "date": "2026-11-29T16:24:32Z"
+    "date": "2026-11-29T16:24:32Z",
+    "sha256": "f17a7cefbe8950277be4a461b4f7d1de2e08915c3d5a3608cdf6b12ed89ec9e8"
   },
   "mytify-windows": {
     "version": "0.29.7",
     "build": "",
-    "date": "2026-11-29T12:36:13Z"
+    "date": "2026-11-29T12:36:13Z",
+    "sha256": "de8a0f157978a4db9df5ba8bb98c298b3681732b8fb30a59decb7afde8b9f702"
   },
   "releaseTag": "pliki-20261201-014212"
 }

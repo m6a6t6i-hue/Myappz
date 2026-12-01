@@ -513,19 +513,64 @@ dialog button{position:fixed;top:14px;right:14px;width:48px;height:48px;border-r
  const showVers=()=>{const l=root.dataset.l;for(const el of document.querySelectorAll('.ver')){
    const k=el.dataset.k,link=el.closest('.dlrow').querySelector('a');
    const choices=[knownMyhrome[k],vers[k]&&mirrorTag?{...vers[k],url:'https://github.com/m6a6t6i-hue/Myappz/releases/download/'+encodeURIComponent(mirrorTag)+'/'+mirrorNames[k]}:null,live[k]].filter(v=>v&&/^\d+\.\d+\.\d+$/.test(v.version||'')&&v.url);
-   const v=choices.reduce((a,b)=>!a||compareVersions(b.version,a.version)>0?b:a,null);
+   const v=choices.reduce((a,b)=>{if(!a)return b;const c=compareVersions(b.version,a.version);return c>0||c===0&&((Number(b.build)||0)>(Number(a.build)||0)||((Number(b.build)||0)===(Number(a.build)||0)&&Date.parse(b.date)>Date.parse(a.date)))?b:a;},null);
    if(v)link.href=v.url;
    else if(mirrorTag)link.href='https://github.com/m6a6t6i-hue/Myappz/releases/download/'+encodeURIComponent(mirrorTag)+'/'+mirrorNames[k];
    if(!v||!v.version){el.textContent=loading?(l==='en'?'Checking version…':'Sprawdzanie wersji…'):(l==='en'?'Version unavailable':'Wersja niedostępna');continue;}
    const date=Date.parse(v.date),fresh=Number.isFinite(date)&&Date.now()>=date&&Date.now()-date<7*864e5;
    el.textContent=(l==='en'?'Version ':'Wersja ')+v.version+(v.build?' ('+(l==='en'?'build ':'kompilacja ')+v.build+')':'')+(Number.isFinite(date)?' · '+fmt(v.date,l):'');
    if(fresh){const b=document.createElement('em');b.textContent=l==='en'?'new':'nowa';el.append(b);}
-   if(k.startsWith('myhrome-')&&/^[0-9a-f]{64}$/.test(v.sha256||'')){const a=document.createElement('button');a.type='button';a.textContent='SHA-256';a.title=l==='en'?'Copy file checksum':'Kopiuj sumę kontrolną pliku';a.style.cssText='font:inherit;color:inherit;background:transparent;border:0;text-decoration:underline;cursor:pointer;margin-left:8px;padding:0';a.onclick=async()=>{try{await navigator.clipboard.writeText(v.sha256);a.textContent=l==='en'?'Copied':'Skopiowano';}catch{window.prompt('SHA-256',v.sha256);}};el.append(a);}
+   if(/^[0-9a-f]{64}$/.test(v.sha256||'')){const a=document.createElement('button');a.type='button';a.textContent='SHA-256';a.title=l==='en'?'Copy file checksum':'Kopiuj sumę kontrolną pliku';a.style.cssText='font:inherit;color:inherit;background:transparent;border:0;text-decoration:underline;cursor:pointer;margin-left:8px;padding:0';a.onclick=async()=>{try{await navigator.clipboard.writeText(v.sha256);a.textContent=l==='en'?'Copied':'Skopiowano';}catch{window.prompt('SHA-256',v.sha256);}};el.append(a);}
  }};
  const json=async url=>{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json();};
  const refreshVersions=async()=>{
    try{const j=await json('versions.json');if(j&&typeof j==='object'){vers=j;mirrorTag=typeof j.releaseTag==='string'?j.releaseTag:null;}}catch(e){}
    loading=false;showVers();
+   // Mytify publishes immutable, versioned packages after each platform passes its tests.
+   try{
+     const releases=await json('https://api.github.com/repos/m6a6t6i-hue/Mytify/releases?per_page=30');
+     for(const [k,platform,pattern] of [['mytify-android','android',/^Mytify-(\d+\.\d+\.\d+)-arm64\.apk$/],['mytify-windows','windows',/^Mytify-(\d+\.\d+\.\d+)-Setup\.exe$/]]){
+       const candidates=[];
+       for(const r of Array.isArray(releases)?releases:[]){
+         if(r.draft||r.prerelease||!new RegExp('^build-'+platform+'-\\d+\\.\\d+\\.\\d+-[0-9a-f]{40}
+   // Immutable archives retain the downloads if the shared release changes later.
+   try{
+     const r=await json('https://api.github.com/repos/m6a6t6i-hue/Myhrome/releases/tags/build-latest');
+     if(r.draft||!Array.isArray(r.assets))return;
+     const cmp=compareVersions;
+     for(const [k,pattern] of [['myhrome-android',/^Myhrome-(\d+\.\d+\.\d+)-arm64\.apk$/],['myhrome-windows',/^Myhrome-(\d+\.\d+\.\d+)-Setup\.exe$/]]){
+       const best=r.assets.filter(a=>a.state==='uploaded'&&a.size>0&&pattern.test(a.name))
+         .map(a=>({a,version:a.name.match(pattern)[1]})).sort((a,b)=>cmp(b.version,a.version))[0];
+       if(best&&(!vers[k]?.version||cmp(best.version,vers[k].version)>=0)){
+         live[k]={version:best.version,sha256:/^sha256:[0-9a-f]{64}$/.test(best.a.digest||'')?best.a.digest.slice(7):null,date:best.a.updated_at||r.published_at,url:'https://github.com/m6a6t6i-hue/Myhrome/releases/download/build-latest/'+best.a.name};
+       }
+     }
+     showVers();
+   }catch(e){}
+ };
+ showVers();refreshVersions();
+ for(const b of document.querySelectorAll('.lang button'))b.addEventListener('click',showVers);
+ // lightbox
+ const lb=document.getElementById('lb'),lbImg=lb.querySelector('img');
+ for(const s of document.querySelectorAll('.shot[data-full]'))s.addEventListener('click',()=>{lbImg.src=s.dataset.full;lbImg.alt=s.querySelector('img')?.alt||'';try{lb.showModal()}catch(e){window.open(s.dataset.full)}});
+ lb.querySelector('button').addEventListener('click',()=>lb.close());
+ lb.addEventListener('click',e=>{if(e.target===lb)lb.close();});
+}
+</script>
+</body>
+</html>
+).test(r.tag_name))continue;
+         for(const a of r.assets||[]){
+           const m=a.name.match(pattern);
+           if(!m||!r.tag_name.startsWith('build-'+platform+'-'+m[1]+'-')||a.state!=='uploaded'||a.size<=0||!/^sha256:[0-9a-f]{64}$/.test(a.digest||''))continue;
+           candidates.push({version:m[1],date:a.updated_at||r.published_at,sha256:a.digest.slice(7),url:'https://github.com/m6a6t6i-hue/Mytify/releases/download/'+r.tag_name+'/'+a.name});
+         }
+       }
+       candidates.sort((a,b)=>compareVersions(b.version,a.version)||Date.parse(b.date)-Date.parse(a.date));
+       if(candidates.length)live[k]=candidates[0];
+     }
+     showVers();
+   }catch(e){}
    // Each platform follows its newest successfully uploaded asset independently.
    // Immutable archives retain the downloads if the shared release changes later.
    try{
