@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://myappz.kanik.dev/sitemap.xml
