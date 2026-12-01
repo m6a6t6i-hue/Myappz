@@ -1,15 +1,15 @@
 {
   "myhrome-android": {
-    "version": "0.9.25",
+    "version": "0.9.44",
     "build": "",
-    "date": "2026-12-01T00:05:04Z",
-    "sha256": "2746ffa42fe5a7e54f1b61744286b4655d1b1bff6f35246e916ed0123f158c40"
+    "date": "2026-12-01T13:23:19Z",
+    "sha256": "b4da210574b74b29c66d3456da20f4c24f334e3f74044e87a6a41d40dff86215"
   },
   "myhrome-windows": {
-    "version": "0.9.25",
+    "version": "0.9.44",
     "build": "",
-    "date": "2026-12-01T00:05:54Z",
-    "sha256": "561e71ba0e21ed7e94dac8cf7af769ced8657c1a8a85383b3097bea17b930183"
+    "date": "2026-12-01T13:24:05Z",
+    "sha256": "c431274261b64c504a4703bd226c54da9ec7e8aeaf2ef8f0e45cef0f3f4df1dd"
   },
   "mytify-android": {
     "version": "0.29.7",
@@ -23,5 +23,5 @@
     "date": "2026-11-29T12:36:13Z",
     "sha256": "de8a0f157978a4db9df5ba8bb98c298b3681732b8fb30a59decb7afde8b9f702"
   },
-  "releaseTag": "pliki-20261201-014212"
+  "releaseTag": "pliki-20261201-134724"
 }
