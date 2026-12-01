@@ -5,30 +5,78 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
-concurrency: { group: pages, cancel-in-progress: true }
+concurrency: { group: pages, cancel-in-progress: false }
 jobs:
   deploy:
     runs-on: ubuntu-latest
     environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
     steps:
       - uses: actions/checkout@v5
-      - name: Validate page JavaScript and version metadata
+      - name: Assemble complete website
+        run: |
+          mkdir -p _site
+          cp -r index.html bug-thanks.html versions.json img site.css site.js report.js mytify myhrome myleaner help report changelog privacy sitemap.xml robots.txt _site/
+          if [ -f CNAME ]; then cp CNAME _site/; fi
+          touch _site/.nojekyll
+          printf '%s\n' "$GITHUB_SHA" > _site/deployment.txt
+      - name: Validate published files and JavaScript
         run: |
           python - <<'PY'
-          import json, pathlib, re
-          json.loads(pathlib.Path('versions.json').read_text())
-          html = pathlib.Path('index.html').read_text()
-          assert html.lower().count('</html>') == 1
-          scripts = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
-          for i, script in enumerate(scripts):
-              pathlib.Path(f'/tmp/myappz-script-{i}.js').write_text(script)
+          import json, pathlib, re, subprocess
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit, unquote
+          root = pathlib.Path('_site')
+          manifest = json.loads((root / 'versions.json').read_text())
+          assert manifest.get('releaseTag'), 'Missing release tag'
+          for app in ('mytify', 'myhrome'):
+              for platform in ('windows', 'android'):
+                  v = manifest[app + '-' + platform]
+                  assert re.fullmatch(r'\d+\.\d+\.\d+', v['version'])
+          class Links(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.links = []
+              def handle_starttag(self, tag, attrs):
+                  for name, value in attrs:
+                      if name in ('href','src') and value and value.startswith('/') and not value.startswith('//'):
+                          self.links.append(value)
+          pages = [root / 'index.html'] + [root / p / 'index.html' for p in ('mytify','myhrome','myleaner','help','report','changelog','privacy')]
+          for page in pages:
+              html = page.read_text()
+              assert html.lower().count('</html>') == 1, page
+              assert '<style>' in html or 'href="/site.css"' in html, page
+              parser = Links()
+              parser.feed(html)
+              for link in parser.links:
+                  path = root / unquote(urlsplit(link).path.lstrip('/'))
+                  if path.is_dir():
+                      path /= 'index.html'
+                  assert path.is_file(), f'{page}: missing {link}'
+              for script in re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S):
+                  if script.strip():
+                      subprocess.run(['node','--check','-'], input=script, text=True, check=True)
+          for script in root.glob('*.js'):
+              subprocess.run(['node','--check',str(script)], check=True)
+          assert 'data-download="myleaner-' not in (root / 'myleaner/index.html').read_text()
+          print('Validated all eight pages and their local dependencies.')
           PY
-          for script in /tmp/myappz-script-*.js; do node --check "$script"; done
-      - name: Tylko pliki strony
-        run: mkdir -p _site && cp -r index.html bug-thanks.html versions.json img _site/ && if [ -f CNAME ]; then cp CNAME _site/; fi && touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v4
         with: { path: _site }
+      - name: Verify artifact is visible
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 12); do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[] | select(.name == "github-pages" and .expired == false) | .id' | grep -q '[0-9]'; then
+              echo "Pages artifact available"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Pages artifact not visible after upload"
+          exit 1
       - id: d
         uses: actions/deploy-pages@v4
