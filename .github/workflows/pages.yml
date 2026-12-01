@@ -14,6 +14,18 @@ jobs:
     environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
     steps:
       - uses: actions/checkout@v5
+      - name: Validate page JavaScript and version metadata
+        run: |
+          python - <<'PY'
+          import json, pathlib, re
+          json.loads(pathlib.Path('versions.json').read_text())
+          html = pathlib.Path('index.html').read_text()
+          assert html.lower().count('</html>') == 1
+          scripts = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
+          for i, script in enumerate(scripts):
+              pathlib.Path(f'/tmp/myappz-script-{i}.js').write_text(script)
+          PY
+          for script in /tmp/myappz-script-*.js; do node --check "$script"; done
       - name: Tylko pliki strony
         run: mkdir -p _site && cp -r index.html bug-thanks.html versions.json img _site/ && if [ -f CNAME ]; then cp CNAME _site/; fi && touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v4

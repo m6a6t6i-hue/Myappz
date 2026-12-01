@@ -532,34 +532,7 @@ dialog button{position:fixed;top:14px;right:14px;width:48px;height:48px;border-r
      for(const [k,platform,pattern] of [['mytify-android','android',/^Mytify-(\d+\.\d+\.\d+)-arm64\.apk$/],['mytify-windows','windows',/^Mytify-(\d+\.\d+\.\d+)-Setup\.exe$/]]){
        const candidates=[];
        for(const r of Array.isArray(releases)?releases:[]){
-         if(r.draft||r.prerelease||!new RegExp('^build-'+platform+'-\\d+\\.\\d+\\.\\d+-[0-9a-f]{40}
-   // Immutable archives retain the downloads if the shared release changes later.
-   try{
-     const r=await json('https://api.github.com/repos/m6a6t6i-hue/Myhrome/releases/tags/build-latest');
-     if(r.draft||!Array.isArray(r.assets))return;
-     const cmp=compareVersions;
-     for(const [k,pattern] of [['myhrome-android',/^Myhrome-(\d+\.\d+\.\d+)-arm64\.apk$/],['myhrome-windows',/^Myhrome-(\d+\.\d+\.\d+)-Setup\.exe$/]]){
-       const best=r.assets.filter(a=>a.state==='uploaded'&&a.size>0&&pattern.test(a.name))
-         .map(a=>({a,version:a.name.match(pattern)[1]})).sort((a,b)=>cmp(b.version,a.version))[0];
-       if(best&&(!vers[k]?.version||cmp(best.version,vers[k].version)>=0)){
-         live[k]={version:best.version,sha256:/^sha256:[0-9a-f]{64}$/.test(best.a.digest||'')?best.a.digest.slice(7):null,date:best.a.updated_at||r.published_at,url:'https://github.com/m6a6t6i-hue/Myhrome/releases/download/build-latest/'+best.a.name};
-       }
-     }
-     showVers();
-   }catch(e){}
- };
- showVers();refreshVersions();
- for(const b of document.querySelectorAll('.lang button'))b.addEventListener('click',showVers);
- // lightbox
- const lb=document.getElementById('lb'),lbImg=lb.querySelector('img');
- for(const s of document.querySelectorAll('.shot[data-full]'))s.addEventListener('click',()=>{lbImg.src=s.dataset.full;lbImg.alt=s.querySelector('img')?.alt||'';try{lb.showModal()}catch(e){window.open(s.dataset.full)}});
- lb.querySelector('button').addEventListener('click',()=>lb.close());
- lb.addEventListener('click',e=>{if(e.target===lb)lb.close();});
-}
-</script>
-</body>
-</html>
-).test(r.tag_name))continue;
+         if(r.draft||r.prerelease||!new RegExp('^build-'+platform+'-\\d+\\.\\d+\\.\\d+-[0-9a-f]{40}$').test(r.tag_name))continue;
          for(const a of r.assets||[]){
            const m=a.name.match(pattern);
            if(!m||!r.tag_name.startsWith('build-'+platform+'-'+m[1]+'-')||a.state!=='uploaded'||a.size<=0||!/^sha256:[0-9a-f]{64}$/.test(a.digest||''))continue;
