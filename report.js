@@ -16,6 +16,6 @@
  bug.addEventListener('submit',e=>{const desc=document.getElementById('bug-description');if(!desc.value.trim()){e.preventDefault();desc.setCustomValidity(t('Opisz problem.','Describe the problem.'));desc.reportValidity();return;}if(!validateFiles()){e.preventDefault();error.scrollIntoView({block:'nearest'});return;}document.getElementById('bug-subject').value='[MyAppz] '+(app.value==='Other'?other.value.trim().slice(0,80):app.value)+' / '+document.getElementById('bug-platform').value+' — Bug report';});
  document.getElementById('bug-description').addEventListener('input',e=>e.target.setCustomValidity(''));
  document.addEventListener('myappz-language',bugLang);
- bugLang();
+ const pre=new URLSearchParams(location.search).get('app');if(['Mytify','Myhrome'].includes(pre)){app.value=pre;updateApp();}bugLang();
 
 })();
