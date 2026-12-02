@@ -19,8 +19,6 @@ jobs:
     steps:
       - name: Pobierz najnowsze kompilacje
         timeout-minutes: 12
-        env:
-          MYLEAN_ARTIFACT_TOKEN: ${{ secrets.MYLEAN_ARTIFACT_TOKEN }}
         run: |
           set -e
           mkdir -p out && cd out
