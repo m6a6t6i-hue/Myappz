@@ -11,9 +11,9 @@ import tempfile
 import zipfile
 
 SOURCE = "m6a6t6i-hue/mycleaner"
-RUN = 46848330202
-COMMIT = "63758d44a1307ed80374bda7a92b50e28c377b5b"
-VERSION = "0.2.57"
+RUN = 46858748064
+COMMIT = "6e560b6cd9ff0dfe905e6ea06279055a91f0724e"
+VERSION = "0.2.58"
 CERT = "1b8b363631d044d9fe58b3105f8646b996db589cd1a4a65d23a490a7e6a3ae19"
 FILES = {"myleaner-android": "Mylean.apk", "myleaner-windows": "Mylean.exe"}
 LICENSE = "Mylean-Licenses.zip"
@@ -53,12 +53,14 @@ elif all(has_old) and tuple(map(int, old["myleaner-android"]["version"].split(".
 else:
     private_env = dict(os.environ, GH_TOKEN=token)
     private_env.pop("MYLEAN_ARTIFACT_TOKEN", None)
+    stage = "read private build metadata"
     try:
         run = api(f"repos/{SOURCE}/actions/runs/{RUN}", private_env)
         if run.get("head_sha") != COMMIT or run.get("head_branch") != "feature/android-cleanup":
             raise ValueError("Approved build does not match expected commit")
         if run.get("status") != "completed" or run.get("conclusion") != "success":
             raise ValueError("Approved build is not yet successful")
+        stage = "list private artifacts"
         artifacts = api(f"repos/{SOURCE}/actions/runs/{RUN}/artifacts?per_page=100", private_env)["artifacts"]
         with tempfile.TemporaryDirectory() as td:
             td = pathlib.Path(td)
@@ -73,12 +75,42 @@ else:
                     raise ValueError("Artifact SHA-256 unavailable")
                 if not 0 < artifact["size_in_bytes"] <= 250 * 1024 * 1024:
                     raise ValueError("Invalid artifact size")
+                stage = "download " + name
                 dest = td / (name + ".zip")
-                with dest.open("wb") as stream:
-                    gh(["api", f"repos/{SOURCE}/actions/artifacts/{artifact['id']}/zip"], env=private_env, output=stream)
+                import urllib.request
+                import urllib.error
+                class NoRedirect(urllib.request.HTTPRedirectHandler):
+                    def redirect_request(self, req, fp, code, msg, headers, newurl):
+                        return None
+                request = urllib.request.Request(
+                    f"https://api.github.com/repos/{SOURCE}/actions/artifacts/{artifact['id']}/zip",
+                    headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
+                             "X-GitHub-Api-Version": "2022-11-28"})
+                try:
+                    response = urllib.request.build_opener(NoRedirect()).open(request, timeout=60)
+                except urllib.error.HTTPError as error:
+                    if error.code not in (301, 302, 303, 307, 308):
+                        raise ValueError(f"GitHub artifact API HTTP {error.code}") from None
+                    location = error.headers.get("Location", "")
+                    if not location.startswith("https://"):
+                        raise ValueError("Invalid artifact redirect") from None
+                    error.close()
+                    # Never forward the private token to the signed storage URL.
+                    response = urllib.request.urlopen(location, timeout=120)
+                with response, dest.open("wb") as stream:
+                    remaining = artifact["size_in_bytes"]
+                    while True:
+                        chunk = response.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        remaining -= len(chunk)
+                        if remaining < 0:
+                            raise ValueError("Artifact exceeds declared size")
+                        stream.write(chunk)
                 if dest.stat().st_size != artifact["size_in_bytes"] or digest(dest) != expected[7:]:
                     raise ValueError("Artifact verification failed")
                 archives[name] = dest
+            stage = "extract verified archives"
             apk, exe = td / "Mylean.apk", td / "Mylean.exe"
             licenses = td / LICENSE
             with zipfile.ZipFile(archives["Myleaner-Android"]) as a, zipfile.ZipFile(archives["Myleaner-Windows-x64"]) as w, zipfile.ZipFile(licenses, "w", zipfile.ZIP_DEFLATED) as out:
@@ -96,6 +128,7 @@ else:
                         out.writestr("Windows/" + str(path), w.read(info))
                 if not any(n.startswith("Windows/") for n in out.namelist()):
                     raise ValueError("Windows license notices missing")
+            stage = "verify APK signature and version"
             sdk = pathlib.Path(os.environ["ANDROID_HOME"]) / "build-tools"
             tool = next((p for p in sorted(sdk.iterdir(), reverse=True) if (p / "apksigner").is_file() and (p / "aapt").is_file()), None)
             if tool is None:
@@ -118,7 +151,14 @@ else:
             print("Verified Mylean", VERSION, "Android + Windows.")
     except (OSError, ValueError, KeyError, subprocess.SubprocessError, zipfile.BadZipFile) as exc:
         # Keep the prior mirror and never print subprocess output or credentials.
-        print("::warning::Mylean not updated: " + type(exc).__name__ + ". Check approved run and token permissions.")
+        detail = ""
+        if isinstance(exc, subprocess.CalledProcessError):
+            raw = (exc.stderr or b"").decode("utf-8", errors="replace") if isinstance(exc.stderr, bytes) else str(exc.stderr or "")
+            match = re.search(r"HTTP (\d{3})", raw)
+            if match: detail = " HTTP " + match.group(1)
+        elif isinstance(exc, ValueError) and re.fullmatch(r"GitHub artifact API HTTP \d{3}", str(exc)):
+            detail = " " + str(exc)
+        print("::warning::Mylean not updated at " + stage + ": " + type(exc).__name__ + detail)
         for key in FILES:
             if key in old:
                 meta[key] = old[key]
