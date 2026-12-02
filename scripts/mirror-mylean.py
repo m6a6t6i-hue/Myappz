@@ -137,3 +137,5 @@ else:
             if digest(LICENSE) != old["myleanerLicensesSha256"]:
                 raise RuntimeError("Old mirror was not preserved")
 pathlib.Path("versions.json").write_text(json.dumps(meta, indent=2) + "\n")
+
+# Verified upstream release is now available; trigger immediate mirror.
