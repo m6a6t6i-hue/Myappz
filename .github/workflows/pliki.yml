@@ -141,14 +141,40 @@ jobs:
           jq --arg tag "$tag" '. + {releaseTag: $tag}' versions.json > versions.tmp
           mv versions.tmp versions.json
           git clone -q --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/$GITHUB_REPOSITORY.git" site
-          cp versions.json site/versions.json
+          # Mylean is served directly from its own repository. An older
+          # mirror job must never replace a newer verified Mylean pair.
           cd site
-          git add versions.json
-          if ! git diff --cached --quiet; then
+          for attempt in 1 2 3 4 5; do
+            git fetch -q origin main
+            git reset --hard origin/main
+            python - <<'PY'
+          import json, pathlib
+          dest=pathlib.Path('versions.json')
+          latest=json.loads(dest.read_text())
+          candidate=json.loads(pathlib.Path('../versions.json').read_text())
+          keys=('myleaner-android','myleaner-windows')
+          def rank(pair):
+              try:
+                  a,b=(pair[k] for k in keys)
+                  assert a['version']==b['version'] and a['build']==b['build'] and a['commit']==b['commit']
+                  return tuple(map(int,a['version'].split('.'))),int(a['build'])
+              except (KeyError,ValueError,TypeError,AssertionError):return (0,0,0),0
+          if rank(candidate)<rank(latest):
+              for k in keys:candidate[k]=latest[k]
+              print('Preserving newer verified Mylean build',latest[keys[0]]['build'])
+          # Preserve unrelated applications and metadata added after this job began.
+          latest.update({k:v for k,v in candidate.items() if k in keys or k.startswith(('myhrome-','mytify-')) or k=='releaseTag'})
+          dest.write_text(json.dumps(latest,indent=2)+'\n')
+          PY
+            git add versions.json
+            if git diff --cached --quiet; then break; fi
             git -c user.name=myappz-bot -c user.email=bot@users.noreply.github.com commit -qm "Wersje plików do pobrania"
-            git push -q
-            gh workflow run pages.yml -R "$GITHUB_REPOSITORY"
-          fi
+            if git push -q origin HEAD:main; then
+              gh workflow run pages.yml -R "$GITHUB_REPOSITORY"
+              break
+            fi
+            if [ "$attempt" = 5 ]; then exit 1; fi
+          done
           cd ..
           # Keep recent mirrors, including the previous published links.
           gh release list -R "$GITHUB_REPOSITORY" --limit 50 --json tagName,createdAt -q 'sort_by(.createdAt)|reverse|.[5:]|.[].tagName' | while read t; do gh release delete "$t" -R "$GITHUB_REPOSITORY" -y --cleanup-tag; done

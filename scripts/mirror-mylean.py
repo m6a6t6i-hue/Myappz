@@ -23,7 +23,7 @@ def refresh(meta):
     releases={}
     known_runs={}
     try:
-        for run in get("/actions/runs?branch=main&status=success&per_page=50").get("workflow_runs",[]):
+        for run in get("/actions/runs?per_page=50").get("workflow_runs",[]):
             if run.get("name")!="Myleaner builds" or run.get("head_branch")!="main" or run.get("conclusion")!="success":continue
             sha=run.get("head_sha","")
             if not re.fullmatch(r"[a-f0-9]{40}",sha):continue
