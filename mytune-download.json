@@ -1,8 +1,8 @@
 {
-  "version": "0.5.0",
+  "version": "0.6.0",
   "file": "Mytune.apk",
-  "sha256": "53e912bdeb13acd510dfed04ca057c1f1e0db3aa11a63ef7a149450d7c4600dd",
-  "size": 42014,
-  "commit": "a03d3c98c824c28f5eba48c44ffad9c02ca1cbfa",
-  "build": 46940491131
+  "sha256": "c90d538c4a750bff0a9bc4dae44187860ce35a12467a2a4dd8c054867f9a6f25",
+  "size": 51098,
+  "commit": "0a7ea5114f38e05d506d99272b4edfd83f6793d5",
+  "build": 46941774798
 }
