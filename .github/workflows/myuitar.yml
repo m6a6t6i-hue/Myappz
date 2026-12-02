@@ -1,0 +1,31 @@
+name: Myuitar downloads
+on:
+  schedule: [{ cron: '4,19,34,49 * * * *' }]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/myuitar.yml','scripts/mirror-myuitar.py']
+permissions:
+  contents: write
+  actions: write
+concurrency: {group: myuitar-downloads, cancel-in-progress: false}
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Mirror newest verified Android APK
+        env:
+          MYUITAR_READ_TOKEN: ${{ secrets.MYUITAR_READ_TOKEN }}
+        run: |
+          set -e
+          python scripts/mirror-myuitar.py
+          git add mytune-download.json downloads/Mytune.apk
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name=myappz-bot -c user.email=bot@users.noreply.github.com commit -m "Update verified Myuitar download"
+          git push origin HEAD:main
+      - name: Publish Pages from latest main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main -R "$GITHUB_REPOSITORY"
