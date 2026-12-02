@@ -19,7 +19,7 @@ jobs:
       - name: Assemble complete website
         run: |
           mkdir -p _site
-          cp -r index.html bug-thanks.html versions.json img site.css site.js report.js mytify myhrome myleaner mytune help report changelog privacy sitemap.xml robots.txt mytune-download.js _site/
+          cp -r index.html bug-thanks.html versions.json mytify-releases.js mytify-releases.json img site.css site.js report.js mytify myhrome myleaner mytune help report changelog privacy sitemap.xml robots.txt mytune-download.js _site/
           if [ -f mytune-download.json ] && [ -f downloads/Mytune.apk ]; then cp mytune-download.json _site/; cp -r downloads _site/; fi
           if [ -f CNAME ]; then cp CNAME _site/; fi
           touch _site/.nojekyll
@@ -28,6 +28,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/mirror-mylean.py _site
+      - name: Refresh verified Mytify release fallback
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api --paginate --slurp 'repos/m6a6t6i-hue/Mytify/releases?per_page=100' > /tmp/mytify-releases.json; then
+            node scripts/refresh-mytify.cjs /tmp/mytify-releases.json _site/mytify-releases.json
+          else
+            echo "Keeping last verified Mytify release fallback"
+          fi
+      - name: Test release selection
+        run: node --test scripts/test-mytify-releases.cjs
       - name: Validate published files and JavaScript
         run: |
           python - <<'PY'
