@@ -1,45 +1,45 @@
 {
   "myhrome-android": {
-    "version": "0.9.53",
+    "version": "0.9.57",
     "build": "",
-    "date": "2026-12-02T11:16:23Z",
-    "sha256": "02c8c906ac72529d59dbca4d2a608937d71c251599a918db66f2564b20df685a"
+    "date": "2026-12-02T21:21:53Z",
+    "sha256": "ebb207f7bb4a6e66e7c20d0bad1ba897e5d93cc4673da8bcba05d7a9d179ed99"
   },
   "myhrome-windows": {
-    "version": "0.9.53",
+    "version": "0.9.57",
     "build": "",
-    "date": "2026-12-02T11:17:22Z",
-    "sha256": "81291f5bc092fdd2d41c6c5212f62326b831daa90037aa8e6714c609b3470dfb"
+    "date": "2026-12-02T21:22:56Z",
+    "sha256": "9e7e634dc1c85d0f4335799a637ea68e12588a52942ee22dac082fa81cea2aff"
   },
   "mytify-android": {
-    "version": "0.30.18",
-    "build": "76",
-    "date": "2026-12-02T18:21:17Z",
-    "sha256": "34c4e49194a616b862be3ace08675bdf4a895573dc1c4b8a60d1decb9dc5b28b"
+    "version": "0.30.20",
+    "build": "78",
+    "date": "2026-12-02T20:29:18Z",
+    "sha256": "4fbaf3676a6e4ddf67784c10194180ae839e6b440bb000f681807921e69dc304"
   },
   "mytify-windows": {
-    "version": "0.30.18",
-    "build": "76",
-    "date": "2026-12-02T18:42:27Z",
-    "sha256": "28f43c7047a3829fb45a90fb4af16ad2e1385b4198ba32a6d15d205ab5ef1960"
+    "version": "0.30.20",
+    "build": "78",
+    "date": "2026-12-02T20:34:59Z",
+    "sha256": "6d4d49cb847f2ed3625b8e75246ac5ff2813684e6a58b2e248cf09c3f9edac82"
   },
   "myleaner-windows": {
-    "version": "0.5.1",
-    "build": "138",
-    "date": "2026-12-02T19:49:06Z",
-    "sha256": "51cdb321d069052fda33ff944bc5e923f43854a987749b7f0094125834eed1ba",
-    "commit": "273e57b59d032dbc7ce2148a2f800e5269944184",
-    "url": "https://github.com/m6a6t6i-hue/mycleaner/releases/download/v0.2.138/Myleaner-Windows-x64.exe",
+    "version": "0.5.4",
+    "build": "146",
+    "date": "2026-12-02T21:15:08Z",
+    "sha256": "a45f84d925806dc2a027d0ad4d70a27feac66be5f6526bffcc058b6efa1e1be5",
+    "commit": "4a205e89e983dc8e7ad49fc8c69771c978fab89c",
+    "url": "https://github.com/m6a6t6i-hue/mycleaner/releases/download/v0.2.146/Myleaner-Windows-x64.exe",
     "file": "Myleaner-Windows-x64.exe"
   },
   "myleaner-android": {
-    "version": "0.5.1",
-    "build": "138",
-    "date": "2026-12-02T19:49:00Z",
-    "sha256": "3f8f9ef167fdcef22a84822fc70e7b42c994b7aaf94526214c88299e1f2bab79",
-    "commit": "273e57b59d032dbc7ce2148a2f800e5269944184",
-    "url": "https://github.com/m6a6t6i-hue/mycleaner/releases/download/v0.2.138/Myleaner-Android.apk",
+    "version": "0.5.4",
+    "build": "146",
+    "date": "2026-12-02T21:15:06Z",
+    "sha256": "a2ecbd014e7a4060ee8c06f524e367c9525ee63f51ca56ccf826ad88f2502d50",
+    "commit": "4a205e89e983dc8e7ad49fc8c69771c978fab89c",
+    "url": "https://github.com/m6a6t6i-hue/mycleaner/releases/download/v0.2.146/Myleaner-Android.apk",
     "file": "Myleaner-Android.apk"
   },
-  "releaseTag": "pliki-20261202-193621"
+  "releaseTag": "pliki-20261202-213854"
 }
