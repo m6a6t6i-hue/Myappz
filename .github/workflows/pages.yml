@@ -62,7 +62,10 @@ jobs:
               subprocess.run(['node','--check',str(script)], check=True)
           for page in (root / 'index.html', root / 'myleaner/index.html'):
               for platform in ('windows', 'android'):
-                  assert f'data-download="myleaner-{platform}"' in page.read_text()
+                  v = manifest['myleaner-' + platform]
+                  assert f'data-download="myleaner-{platform}" href="{v["url"]}"' in page.read_text()
+                  assert v['url'].startswith('https://github.com/m6a6t6i-hue/mycleaner/releases/download/')
+                  assert v['url'].endswith('/' + v['file'])
           for platform in ('windows', 'android'):
               v = manifest.get('myleaner-' + platform)
               if v is not None:
