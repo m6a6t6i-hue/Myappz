@@ -24,11 +24,14 @@ def main():
         return
     old=json.loads(META.read_text()) if META.exists() else {"version":"0.0.0","build":0}
     candidates=[]
+    seen_runs=set()
     for run in get(f"repos/{SOURCE}/actions/runs?branch=main&status=success&per_page=50").get("workflow_runs",[]):
         if run.get("name")!="Android APK" or run.get("conclusion")!="success" or run.get("head_branch")!="main": continue
         sha=run.get("head_sha","")
         if not re.fullmatch(r"[a-f0-9]{40}",sha):continue
-        if int(run["id"])<=int(old.get("build",0)):continue
+        if sha in seen_runs:continue
+        seen_runs.add(sha)
+        if sha==old.get("commit") and int(run["id"])<=int(old.get("build",0)):continue
         for a in get(f"repos/{SOURCE}/actions/runs/{run['id']}/artifacts").get("artifacts",[]):
             m=re.fullmatch(r"(?:Myuitar|Mytune)-(\d+\.\d+\.\d+)-Android",a["name"])
             if not m or a.get("expired") or not a.get("size_in_bytes"):continue
@@ -57,6 +60,7 @@ def main():
             return
         except Exception as e:
             print("Skipping invalid candidate",v, type(e).__name__,str(e))
+    if candidates:raise RuntimeError("Newer builds found, but none passed verification; previous APK retained.")
     print("Keeping last verified Myuitar",old["version"])
 
 if __name__=="__main__": main()
