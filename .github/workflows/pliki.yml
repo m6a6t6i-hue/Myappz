@@ -5,7 +5,7 @@ on:
   schedule: [{ cron: "2,17,32,47 * * * *" }]
   push:
     branches: [main]
-    paths: ['.github/workflows/pliki.yml']
+    paths: ['.github/workflows/pliki.yml','scripts/mirror-mylean.py']
   workflow_dispatch:
 permissions:
   contents: write
@@ -19,6 +19,8 @@ jobs:
     steps:
       - name: Pobierz najnowsze kompilacje
         timeout-minutes: 12
+        env:
+          MYLEAN_ARTIFACT_TOKEN: ${{ secrets.MYLEAN_ARTIFACT_TOKEN }}
         run: |
           set -e
           mkdir -p out && cd out
@@ -26,6 +28,7 @@ jobs:
           # remove the other platform. Select the newest uploaded asset per platform.
           git clone -q --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" previous
           cp previous/versions.json previous.json
+          cp previous/scripts/mirror-mylean.py mirror-mylean.py
           rm -rf previous
           previousTag=$(jq -r '.releaseTag // empty' previous.json)
           test -n "$previousTag"
@@ -113,9 +116,14 @@ jobs:
           meta.pop('releaseTag',None)
           json.dump(meta,open('versions.json','w'),indent=2)
           PY
+          python mirror-mylean.py
           cat versions.json
           rm -rf a w
-          sha256sum Mytify.apk Mytify-Setup.exe Myhrome.apk Myhrome-Setup.exe > SHA256SUMS.txt
+          assets=(Mytify.apk Mytify-Setup.exe Myhrome.apk Myhrome-Setup.exe)
+          if [ -f Mylean.apk ] && [ -f Mylean.exe ] && [ -f Mylean-Licenses.zip ]; then
+            assets+=(Mylean.apk Mylean.exe Mylean-Licenses.zip)
+          fi
+          sha256sum "${assets[@]}" > SHA256SUMS.txt
           ls -la
       - name: Nowe wydanie, gdy coś się zmieniło
         if: env.skip != '1'
@@ -127,7 +135,9 @@ jobs:
             tag=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName)
           else
             tag="pliki-$(date -u +%Y%m%d-%H%M%S)"
-            gh release create "$tag" -R "$GITHUB_REPOSITORY" --latest -t "Myappz $(date -u +%Y-%m-%d)" -n "Najnowsze wersje Mytify i Myhrome. Sumy kontrolne w SHA256SUMS.txt." Mytify.apk Mytify-Setup.exe Myhrome.apk Myhrome-Setup.exe SHA256SUMS.txt
+            assets=(Mytify.apk Mytify-Setup.exe Myhrome.apk Myhrome-Setup.exe)
+            if [ -f Mylean.apk ] && [ -f Mylean.exe ] && [ -f Mylean-Licenses.zip ]; then assets+=(Mylean.apk Mylean.exe Mylean-Licenses.zip); fi
+            gh release create "$tag" -R "$GITHUB_REPOSITORY" --latest -t "Myappz $(date -u +%Y-%m-%d)" -n "Najnowsze zatwierdzone wersje aplikacji. Sumy kontrolne w SHA256SUMS.txt. Mylean: wersja testowa." "${assets[@]}" SHA256SUMS.txt
           fi
           # Publish metadata only after the referenced release and files exist.
           jq --arg tag "$tag" '. + {releaseTag: $tag}' versions.json > versions.tmp

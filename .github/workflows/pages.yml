@@ -60,7 +60,15 @@ jobs:
                       subprocess.run(['node','--check','-'], input=script, text=True, check=True)
           for script in root.glob('*.js'):
               subprocess.run(['node','--check',str(script)], check=True)
-          assert 'data-download="myleaner-' not in (root / 'myleaner/index.html').read_text()
+          for page in (root / 'index.html', root / 'myleaner/index.html'):
+              for platform in ('windows', 'android'):
+                  assert f'data-download="myleaner-{platform}"' in page.read_text()
+          for platform in ('windows', 'android'):
+              v = manifest.get('myleaner-' + platform)
+              if v is not None:
+                  assert re.fullmatch(r'\d+\.\d+\.\d+', v['version'])
+                  assert re.fullmatch(r'[0-9a-f]{64}', v['sha256'])
+          assert ('myleaner-android' in manifest) == ('myleaner-windows' in manifest)
           print('Validated all eight pages and their local dependencies.')
           PY
       - uses: actions/upload-pages-artifact@v4
