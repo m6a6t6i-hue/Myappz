@@ -1,11 +1,51 @@
-"""Mylean uses its verified public release directly; no binary mirror or token needed.
-Keep approved download metadata separate from the MyAppz mirror release tag."""
-import json
+"""Select the newest complete successful public Mylean release."""
+import json,re,urllib.request,base64,sys
 from pathlib import Path
-APPROVED = json.loads("{\"myleaner-windows\":{\"version\":\"0.3.0\",\"build\":\"\",\"date\":\"2026-12-02T11:09:48Z\",\"sha256\":\"c8bfe726a43ce9d5f48c73394071b9db0b312c05fe94b387bab2738e396f0eb6\",\"commit\":\"915af4f906eb1366adf325bfb139a2f8da09be5a\",\"url\":\"https://github.com/m6a6t6i-hue/mycleaner/releases/download/v0.2.93/Myleaner-Windows-x64.exe\",\"file\":\"Myleaner-Windows-x64.exe\"},\"myleaner-android\":{\"version\":\"0.3.0\",\"build\":\"\",\"date\":\"2026-12-02T11:09:43Z\",\"sha256\":\"e49535f971b8093de5f2dc7ad2780cff3c56940e317db391476933be9f98ac4a\",\"commit\":\"915af4f906eb1366adf325bfb139a2f8da09be5a\",\"url\":\"https://github.com/m6a6t6i-hue/mycleaner/releases/download/v0.2.93/Myleaner-Android.apk\",\"file\":\"Myleaner-Android.apk\"}}")
-path = Path("versions.json")
-meta = json.loads(path.read_text())
-meta.update(APPROVED)
-meta.pop("myleanerLicensesSha256", None)
-path.write_text(json.dumps(meta, indent=2) + "\n")
-print("Mylean: verified direct public release 0.3.0")
+REPO="m6a6t6i-hue/mycleaner"
+BASE=f"https://api.github.com/repos/{REPO}"
+NAMES={"myleaner-windows":"Myleaner-Windows-x64.exe","myleaner-android":"Myleaner-Android.apk"}
+def get(path):
+    req=urllib.request.Request(BASE+path,headers={"Accept":"application/vnd.github+json","User-Agent":"MyAppz-release-verifier"})
+    with urllib.request.urlopen(req,timeout=25) as r: return json.load(r)
+def version(v):return tuple(map(int,v.split(".")))
+def refresh(meta):
+    old=meta.get("myleaner-android",{})
+    best=None
+    for release in get("/releases?per_page=20"):
+        if release.get("draft") or release.get("prerelease") or str(release.get("name","")).startswith("Unsupported"):continue
+        sha=release.get("target_commitish","")
+        if not re.fullmatch(r"[a-f0-9]{40}",sha):continue
+        assets={a["name"]:a for a in release.get("assets",[]) if a.get("state")=="uploaded" and a.get("size",0)>0 and re.fullmatch(r"sha256:[a-f0-9]{64}",a.get("digest") or "")}
+        if not set(NAMES.values()).union({"SHA256SUMS.txt","Myleaner-Licenses.zip"})<=assets.keys():continue
+        runs=get("/actions/workflows/build.yml/runs?branch=main&status=success&head_sha="+sha+"&per_page=5").get("workflow_runs",[])
+        run=next((x for x in runs if x.get("head_sha")==sha and x.get("head_branch")=="main" and x.get("conclusion")=="success"),None)
+        if not run:continue
+        raw=get("/contents/android/app/build.gradle?ref="+sha)
+        v=re.search(r"versionName\s+['\"]([0-9]+\.[0-9]+\.[0-9]+)['\"]",base64.b64decode(raw["content"]).decode()).group(1)
+        win=get("/contents/windows/Myleaner.csproj?ref="+sha)
+        if "<Version>"+v+"</Version>" not in base64.b64decode(win["content"]).decode():continue
+        rank=(version(v),run["run_number"])
+        if old.get("version") and rank<(version(old["version"]),int(old.get("build") or 0)):continue
+        candidate={}
+        for key,name in NAMES.items():
+            a=assets[name];url=f"https://github.com/{REPO}/releases/download/{release['tag_name']}/{name}"
+            if a["browser_download_url"]!=url:raise ValueError("Unexpected asset URL")
+            candidate[key]={"version":v,"build":str(run["run_number"]),"date":a["updated_at"],"sha256":a["digest"][7:],"commit":sha,"url":url,"file":name}
+        if best is None or rank>best[0]:best=(rank,candidate)
+    if best:meta.update(best[1]);print("Mylean: verified public version",best[1]["myleaner-android"]["version"])
+    return meta
+def render_fallback(root,meta):
+    for path in (root/"index.html",root/"myleaner/index.html"):
+        html=path.read_text(encoding="utf-8")
+        for key in NAMES:
+            v=meta[key]
+            html=re.sub(r'data-download="'+key+r'" href="[^"]+" data-fallback-version="[^"]+" data-fallback-url="[^"]+" data-fallback-file="[^"]+" data-fallback-sha256="[^"]+"',f'data-download="{key}" href="{v["url"]}" data-fallback-version="{v["version"]}" data-fallback-url="{v["url"]}" data-fallback-file="{v["file"]}" data-fallback-sha256="{v["sha256"]}"',html)
+            html=re.sub(r'<small data-version="'+key+r'">[^<]*</small>',f'<small data-version="{key}">v{v["version"]}</small>',html)
+        path.write_text(html,encoding="utf-8")
+if __name__=="__main__":
+    root=Path(sys.argv[1]) if len(sys.argv)>1 else Path(".")
+    path=root/"versions.json";meta=json.loads(path.read_text())
+    try:refresh(meta)
+    except Exception as e:print("Keeping last verified Mylean release:",str(e))
+    path.write_text(json.dumps(meta,indent=2)+"\n")
+    if len(sys.argv)>1:render_fallback(root,meta)

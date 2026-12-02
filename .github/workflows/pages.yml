@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule: [{ cron: '7,22,37,52 * * * *' }]
 permissions:
   contents: read
   actions: read
@@ -22,6 +23,8 @@ jobs:
           if [ -f CNAME ]; then cp CNAME _site/; fi
           touch _site/.nojekyll
           printf '%s\n' "$GITHUB_SHA" > _site/deployment.txt
+      - name: Refresh verified Mylean download metadata and static fallback
+        run: python scripts/mirror-mylean.py _site
       - name: Validate published files and JavaScript
         run: |
           python - <<'PY'

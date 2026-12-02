@@ -24,21 +24,21 @@
     "sha256": "fbebbc007d3296ea05514fdc36b6c32c14321e4f33836b6bd83d9708d0a92879"
   },
   "myleaner-windows": {
-    "version": "0.3.0",
-    "build": "",
-    "date": "2026-12-02T11:09:48Z",
-    "sha256": "c8bfe726a43ce9d5f48c73394071b9db0b312c05fe94b387bab2738e396f0eb6",
-    "commit": "915af4f906eb1366adf325bfb139a2f8da09be5a",
-    "url": "https://github.com/m6a6t6i-hue/mycleaner/releases/download/v0.2.93/Myleaner-Windows-x64.exe",
+    "version": "0.3.4",
+    "build": "113",
+    "date": "2026-12-02T15:56:50Z",
+    "sha256": "11fca75ba59a354f3df0950cb73b1e69c1f071441a69c3df83c7eba80fc436d0",
+    "commit": "c907730c441ce5210810f6ce32a2392d163d0b42",
+    "url": "https://github.com/m6a6t6i-hue/mycleaner/releases/download/v0.2.113/Myleaner-Windows-x64.exe",
     "file": "Myleaner-Windows-x64.exe"
   },
   "myleaner-android": {
-    "version": "0.3.0",
-    "build": "",
-    "date": "2026-12-02T11:09:43Z",
-    "sha256": "e49535f971b8093de5f2dc7ad2780cff3c56940e317db391476933be9f98ac4a",
-    "commit": "915af4f906eb1366adf325bfb139a2f8da09be5a",
-    "url": "https://github.com/m6a6t6i-hue/mycleaner/releases/download/v0.2.93/Myleaner-Android.apk",
+    "version": "0.3.4",
+    "build": "113",
+    "date": "2026-12-02T15:56:43Z",
+    "sha256": "ec8a58f0404ba8713fc0f9c9520ed61101b96394e20829cae2a4889dfa319faf",
+    "commit": "c907730c441ce5210810f6ce32a2392d163d0b42",
+    "url": "https://github.com/m6a6t6i-hue/mycleaner/releases/download/v0.2.113/Myleaner-Android.apk",
     "file": "Myleaner-Android.apk"
   },
   "releaseTag": "pliki-20261202-112330"
