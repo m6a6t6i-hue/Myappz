@@ -16,16 +16,23 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Mirror newest verified Android APK
+        id: mirror
         env:
           MYUITAR_READ_TOKEN: ${{ secrets.MYUITAR_READ_TOKEN }}
         run: |
           set -e
+          if [ -z "$MYUITAR_READ_TOKEN" ]; then
+            echo '::error::Configure MYUITAR_READ_TOKEN with Actions and Contents read access to private Mytune repository.'
+            exit 1
+          fi
           python scripts/mirror-myuitar.py
           git add mytune-download.json downloads/Mytune.apk
           if git diff --cached --quiet; then exit 0; fi
           git -c user.name=myappz-bot -c user.email=bot@users.noreply.github.com commit -m "Update verified Myuitar download"
           git push origin HEAD:main
+          echo 'changed=true' >> "$GITHUB_OUTPUT"
       - name: Publish Pages from latest main
+        if: steps.mirror.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run pages.yml --ref main -R "$GITHUB_REPOSITORY"
