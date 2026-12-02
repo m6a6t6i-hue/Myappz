@@ -19,7 +19,8 @@ jobs:
       - name: Assemble complete website
         run: |
           mkdir -p _site
-          cp -r index.html bug-thanks.html versions.json img site.css site.js report.js mytify myhrome myleaner help report changelog privacy sitemap.xml robots.txt _site/
+          cp -r index.html bug-thanks.html versions.json img site.css site.js report.js mytify myhrome myleaner mytune help report changelog privacy sitemap.xml robots.txt mytune-download.js _site/
+          if [ -f mytune-download.json ] && [ -f downloads/Mytune.apk ]; then cp mytune-download.json _site/; cp -r downloads _site/; fi
           if [ -f CNAME ]; then cp CNAME _site/; fi
           touch _site/.nojekyll
           printf '%s\n' "$GITHUB_SHA" > _site/deployment.txt
@@ -46,7 +47,7 @@ jobs:
                   for name, value in attrs:
                       if name in ('href','src') and value and value.startswith('/') and not value.startswith('//'):
                           self.links.append(value)
-          pages = [root / 'index.html'] + [root / p / 'index.html' for p in ('mytify','myhrome','myleaner','help','report','changelog','privacy')]
+          pages = [root / 'index.html'] + [root / p / 'index.html' for p in ('mytify','myhrome','myleaner','mytune','help','report','changelog','privacy')]
           for page in pages:
               html = page.read_text()
               assert html.lower().count('</html>') == 1, page
@@ -75,7 +76,13 @@ jobs:
                   assert re.fullmatch(r'\d+\.\d+\.\d+', v['version'])
                   assert re.fullmatch(r'[0-9a-f]{64}', v['sha256'])
           assert ('myleaner-android' in manifest) == ('myleaner-windows' in manifest)
-          print('Validated all eight pages and their local dependencies.')
+          if (root / 'mytune-download.json').exists():
+              import hashlib
+              v = json.loads((root / 'mytune-download.json').read_text())
+              apk = root / 'downloads' / 'Mytune.apk'
+              assert apk.is_file() and apk.stat().st_size == v['size']
+              assert hashlib.sha256(apk.read_bytes()).hexdigest() == v['sha256']
+          print('Validated all pages and their local dependencies.')
           PY
       - uses: actions/upload-pages-artifact@v4
         with: { path: _site }
