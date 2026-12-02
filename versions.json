@@ -23,7 +23,6 @@
     "date": "2026-12-01T19:58:25Z",
     "sha256": "fbebbc007d3296ea05514fdc36b6c32c14321e4f33836b6bd83d9708d0a92879"
   },
-  "releaseTag": "pliki-20261202-112330",
   "myleaner-windows": {
     "version": "0.3.0",
     "build": "",
@@ -41,5 +40,6 @@
     "commit": "915af4f906eb1366adf325bfb139a2f8da09be5a",
     "url": "https://github.com/m6a6t6i-hue/mycleaner/releases/download/v0.2.93/Myleaner-Android.apk",
     "file": "Myleaner-Android.apk"
-  }
+  },
+  "releaseTag": "pliki-20261202-112330"
 }
