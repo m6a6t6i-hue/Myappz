@@ -12,7 +12,7 @@ def refresh(meta):
     old=meta.get("myleaner-android",{})
     best=None
     for release in get("/releases?per_page=20"):
-        if release.get("draft") or release.get("prerelease") or str(release.get("name","")).startswith("Unsupported"):continue
+        if release.get("draft") or str(release.get("name","")).startswith("Unsupported"):continue
         sha=release.get("target_commitish","")
         if not re.fullmatch(r"[a-f0-9]{40}",sha):continue
         assets={a["name"]:a for a in release.get("assets",[]) if a.get("state")=="uploaded" and a.get("size",0)>0 and re.fullmatch(r"sha256:[a-f0-9]{64}",a.get("digest") or "")}
