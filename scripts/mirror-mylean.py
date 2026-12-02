@@ -6,9 +6,14 @@ BASE=f"https://api.github.com/repos/{REPO}"
 NAMES={"myleaner-windows":"Myleaner-Windows-x64.exe","myleaner-android":"Myleaner-Android.apk"}
 def get(path):
     headers={"Accept":"application/vnd.github+json","User-Agent":"MyAppz-release-verifier"}
-    if os.environ.get("GH_TOKEN"):headers["Authorization"]="Bearer "+os.environ["GH_TOKEN"]
-    req=urllib.request.Request(BASE+path,headers=headers)
-    with urllib.request.urlopen(req,timeout=25) as r: return json.load(r)
+    token=os.environ.get("GH_TOKEN")
+    if token:headers["Authorization"]="Bearer "+token
+    try:
+        with urllib.request.urlopen(urllib.request.Request(BASE+path,headers=headers),timeout=25) as r:return json.load(r)
+    except urllib.error.HTTPError as e:
+        if not token or e.code not in (401,403,404):raise
+        headers.pop("Authorization",None)
+        with urllib.request.urlopen(urllib.request.Request(BASE+path,headers=headers),timeout=25) as r:return json.load(r)
 def version(v):return tuple(map(int,v.split(".")))
 def refresh(meta):
     old=meta.get("myleaner-android",{})
