@@ -1,4 +1,5 @@
 name: Pliki do pobrania
+# Manual refresh requested for verified Myhrome 0.9.57; scheduled refresh remains enabled.
 # Copies the newest Mytify and Myhrome builds into this repository's latest release under fixed names,
 # so the site links (releases/latest/download/NAME) never change.
 on:
