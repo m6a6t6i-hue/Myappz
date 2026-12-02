@@ -25,6 +25,8 @@ jobs:
           touch _site/.nojekyll
           printf '%s\n' "$GITHUB_SHA" > _site/deployment.txt
       - name: Refresh verified Mylean download metadata and static fallback
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python scripts/mirror-mylean.py _site
       - name: Validate published files and JavaScript
         run: |

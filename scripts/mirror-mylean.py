@@ -28,7 +28,7 @@ def refresh(meta):
             sha=run.get("head_sha","")
             if not re.fullmatch(r"[a-f0-9]{40}",sha):continue
             tag="v0.2."+str(run["run_number"])
-            if old.get("build") and run["run_number"]<int(old["build"]):continue
+            if old.get("build") and run["run_number"]<=int(old["build"]):continue
             try:
                 rel=get("/releases/tags/"+tag)
                 if rel.get("target_commitish")==sha:
@@ -39,7 +39,10 @@ def refresh(meta):
     except Exception as e:print("Mylean build discovery failed:",str(e))
     try:
         for release in get("/releases?per_page=20"):
-            releases.setdefault(release["tag_name"],release)
+            tag=release["tag_name"]
+            match=re.fullmatch(r"v0\.2\.(\d+)",tag)
+            if match and old.get("build") and int(match.group(1))<=int(old["build"]):continue
+            releases.setdefault(tag,release)
     except Exception as e:print("Mylean release list failed:",str(e))
     for release in releases.values():
         if release.get("draft") or str(release.get("name","")).startswith("Unsupported"):continue
