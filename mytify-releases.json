@@ -1,18 +1,18 @@
 {
   "mytify-windows": {
-    "version": "0.30.20",
-    "commit": "be37696d3f0818cd8e0c65c975353b4d13bcb37d",
-    "file": "Mytify-0.30.20-Setup.exe",
-    "url": "https://github.com/m6a6t6i-hue/Mytify/releases/download/build-windows-0.30.20-be37696d3f0818cd8e0c65c975353b4d13bcb37d/Mytify-0.30.20-Setup.exe",
-    "sha256": "6d4d49cb847f2ed3625b8e75246ac5ff2813684e6a58b2e248cf09c3f9edac82",
-    "date": "2026-12-02T20:35:11Z"
+    "version": "0.30.21",
+    "commit": "dc33a1cd85064906565e4aa5068e3905f2790c21",
+    "file": "Mytify-0.30.21-Setup.exe",
+    "url": "https://github.com/m6a6t6i-hue/Mytify/releases/download/build-windows-0.30.21-dc33a1cd85064906565e4aa5068e3905f2790c21/Mytify-0.30.21-Setup.exe",
+    "sha256": "93c5984bf732167e2b6d3a1f5f1d0fc30d6a2306070e187baf36e4df8f9b2fe1",
+    "date": "2026-12-03T09:14:10Z"
   },
   "mytify-android": {
-    "version": "0.30.20",
-    "commit": "be37696d3f0818cd8e0c65c975353b4d13bcb37d",
-    "file": "Mytify-0.30.20-arm64.apk",
-    "url": "https://github.com/m6a6t6i-hue/Mytify/releases/download/build-android-0.30.20-be37696d3f0818cd8e0c65c975353b4d13bcb37d/Mytify-0.30.20-arm64.apk",
-    "sha256": "4fbaf3676a6e4ddf67784c10194180ae839e6b440bb000f681807921e69dc304",
-    "date": "2026-12-02T20:29:27Z"
+    "version": "0.30.21",
+    "commit": "dc33a1cd85064906565e4aa5068e3905f2790c21",
+    "file": "Mytify-0.30.21-arm64.apk",
+    "url": "https://github.com/m6a6t6i-hue/Mytify/releases/download/build-android-0.30.21-dc33a1cd85064906565e4aa5068e3905f2790c21/Mytify-0.30.21-arm64.apk",
+    "sha256": "72f209741707d7bc8a95cfe07d7c59c35cbe7f7cc71db1d04a5eb36f9a80e077",
+    "date": "2026-12-03T09:07:36Z"
   }
 }
