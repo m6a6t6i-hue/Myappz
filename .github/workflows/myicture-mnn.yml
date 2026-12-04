@@ -1,0 +1,49 @@
+name: Convert Myicture model to MNN FP16
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/myicture-mnn.yml','tools/myicture/validate_mnn.py']
+permissions:
+  contents: write
+concurrency:
+  group: myicture-adcsr-mnn-v1
+  cancel-in-progress: false
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Fetch validated AdcSR ONNX and licenses
+        run: |
+          set -euxo pipefail
+          mkdir -p source dist
+          url=https://github.com/m6a6t6i-hue/Myappz/releases/download/myicture-adcsr-v2
+          curl -fL --retry 4 "$url/adcsr.onnx" -o source/adcsr.onnx
+          curl -fL --retry 4 "$url/adcsr.sha256" -o source/adcsr.sha256
+          (cd source && sha256sum -c adcsr.sha256)
+          curl -fL --retry 4 "$url/LICENSE-MODEL.txt" -o dist/LICENSE-MODEL.txt
+          curl -fL --retry 4 "$url/LICENSE-AdcSR.txt" -o dist/LICENSE-AdcSR.txt
+      - name: Install pinned converter and reference runtime
+        run: pip install 'numpy<2' MNN==3.5.0 onnxruntime==1.22.0
+      - name: Convert weights to FP16
+        run: |
+          mnnconvert -f ONNX --modelFile source/adcsr.onnx --MNNModel dist/adcsr.mnn --bizCode Myicture --fp16
+          test -s dist/adcsr.mnn
+          test "$(stat -c%s dist/adcsr.mnn)" -lt 1825002924
+      - name: Compare converted model to original
+        run: python tools/myicture/validate_mnn.py
+      - name: Publish only validated model
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euxo pipefail
+          (cd dist && sha256sum adcsr.mnn > adcsr.sha256)
+          if gh release view myicture-adcsr-mnn-v1 >/dev/null 2>&1; then
+            echo "Immutable version already published"; exit 1
+          fi
+          gh release create myicture-adcsr-mnn-v1 dist/adcsr.mnn dist/adcsr.sha256 dist/LICENSE-MODEL.txt dist/LICENSE-AdcSR.txt --title 'Myicture AdcSR MNN FP16 weights v1' --notes 'AdcSR derived from the previously validated Myicture ONNX release. FP16 weight storage in MNN 3.5.0 format. CPU numerical comparison required before publication; Android GPU precision and speed not yet verified. Original weights https://huggingface.co/Guaishou74851/AdcSR. CreativeML Open RAIL++-M (including Attachment A); by downloading you agree to comply. AdcSR source Apache-2.0. See attached licenses.' --latest=false
