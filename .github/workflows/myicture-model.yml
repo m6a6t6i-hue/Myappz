@@ -1,0 +1,48 @@
+name: Export Myicture AdcSR model
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/myicture-model.yml','tools/myicture/export_adcsr.py']
+permissions:
+  contents: write
+concurrency:
+  group: myicture-adcsr-v2
+  cancel-in-progress: false
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Dependencies
+        run: |
+          pip install torch==2.4.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install 'numpy<2' diffusers==0.32.2 transformers==4.37.2 peft==0.13.2 onnx==1.17.0 onnxruntime==1.20.1 pytorch-lightning==2.4.0
+      - name: Fetch public original weights
+        run: |
+          set -euxo pipefail
+          mkdir -p weights dist
+          git clone --depth 1 https://github.com/Guaishou74851/AdcSR.git upstream
+          curl -fL --retry 4 https://huggingface.co/Guaishou74851/AdcSR/resolve/main/weight/net_params_200.pkl -o weights/net.pkl
+          curl -fL --retry 4 https://huggingface.co/Guaishou74851/AdcSR/resolve/main/weight/pretrained/halfDecoder.ckpt -o weights/decoder.ckpt
+          curl -fL --retry 4 https://huggingface.co/sd2-community/stable-diffusion-2-1-base/resolve/main/unet/config.json -o weights/unet.json
+          curl -fL --retry 4 https://huggingface.co/sd2-community/stable-diffusion-2/resolve/main/LICENSE-MODEL -o dist/LICENSE-MODEL.txt
+          grep -q 'CreativeML Open RAIL++-M' dist/LICENSE-MODEL.txt
+          cp upstream/LICENSE dist/LICENSE-AdcSR.txt
+      - name: Export and validate
+        run: |
+          python tools/myicture/export_adcsr.py
+          cd dist
+          test "$(stat -c%s adcsr.onnx)" -lt 2147483648
+          sha256sum adcsr.onnx > adcsr.sha256
+      - name: Publish model
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh release view myicture-adcsr-v2 >/dev/null 2>&1 && { echo 'Version already published; refusing to replace immutable download'; exit 1; }
+          gh release create myicture-adcsr-v2 dist/adcsr.onnx dist/adcsr.sha256 dist/LICENSE-MODEL.txt dist/LICENSE-AdcSR.txt --title 'Myicture AdcSR model v2' --notes 'AdcSR (Bin Chen et al., CVPR 2025), converted by Myicture to ONNX with numerical stability guard. Original weights: https://huggingface.co/Guaishou74851/AdcSR. Derived from Stable Diffusion 2.1-base, copyright Stability AI and contributors. Model use and redistribution subject to CreativeML Open RAIL++-M including Attachment A; by downloading you agree to comply. Read attached LICENSE-MODEL.txt. AdcSR source: Apache 2.0.' --latest=false
