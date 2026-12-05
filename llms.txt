@@ -1,0 +1,29 @@
+# Myappz
+
+> Free Windows and Android apps, including Mytify for local music and Myhrome for web browsing. Official product pages below are the authoritative source for current public features and downloads.
+
+## Mytify
+
+Free local music player for Windows and Android, with offline MP3, FLAC and WAV playback, music library organisation, Android Auto and NAS support. Supports vinyl and tape digitisation, CD ripping, automatic track splitting, and album metadata and artwork. No ads, subscriptions or required account. Network services require connectivity. Album links supply metadata, not music downloads; Mytify does not bypass DRM.
+
+- [Mytify — English product page](https://myappz.kanik.dev/en/mytify/): features, public downloads, system requirements and FAQs.
+- [Mytify — Polish product page](https://myappz.kanik.dev/mytify/): Polish documentation and downloads.
+- [Mytify source code](https://github.com/m6a6t6i-hue/Mytify): source repository (MIT).
+
+## Myhrome
+
+Free web browser for Windows and Android with built-in ad, tracker and pop-up filtering, automatic handling of supported cookie consent banners, local-network sharing, tab groups, themes, and tools for saving supported video and audio including HLS/DASH streams. Filtering and media saving depend on the site and source. No required account or subscription. Myhrome does not bypass DRM.
+
+- [Myhrome — English product page](https://myappz.kanik.dev/en/myhrome/): features, public downloads, system requirements and FAQs.
+- [Myhrome — Polish product page](https://myappz.kanik.dev/myhrome/): Polish documentation and downloads.
+- [Myhrome source code](https://github.com/m6a6t6i-hue/Myhrome): source repository (GPLv3).
+
+## Other official resources
+
+- [Myappz home](https://myappz.kanik.dev/): full app catalogue and downloads, including Myleaner and Myuitar.
+- [Help and installation](https://myappz.kanik.dev/help/): installation guidance.
+- [Release history](https://myappz.kanik.dev/changelog/): public release information.
+- [Privacy](https://myappz.kanik.dev/privacy/): privacy information.
+- [Report an issue](https://myappz.kanik.dev/report/): bug reports.
+
+For current release versions, consult the official product download sections rather than relying on cached version numbers.
