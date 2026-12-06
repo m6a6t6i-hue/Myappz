@@ -56,17 +56,34 @@ def main():
                     with target.open("rb") as f:
                         if f.read(2)!=b"MZ":raise ValueError("Invalid Windows installer")
                 sha256=digest(target);tag=f"myeader-{platform}-{run['id']}-{rank[2]}"
-                try:release=api(f"repos/{DEST}/releases/tags/{tag}")
-                except subprocess.CalledProcessError:
-                    gh(["release","create",tag,str(target),"--repo",DEST,"--target","main","--title",f"Myeader {v} ({platform})","--notes","Noncommercial release. Wilga CC BY-NC 4.0. See the Myeader product page for license information.","--draft","--latest=false"])
-                    release=api(f"repos/{DEST}/releases/tags/{tag}")
+                # Draft releases are not returned by the published tag endpoint.
+                # Locate an existing draft (including one left by a failed run)
+                # via the authenticated release listing and use its numeric ID.
+                pages=json.loads(gh(["api","--paginate","--slurp",f"repos/{DEST}/releases?per_page=100"]))
+                matches=[x for page in pages for x in page if x["tag_name"]==tag]
+                if len(matches)>1:raise RuntimeError("Multiple releases for "+tag)
+                if matches:
+                    release=matches[0]
+                else:
+                    release=json.loads(gh(["api","--method","POST",f"repos/{DEST}/releases",
+                        "-f",f"tag_name={tag}","-f","target_commitish=main",
+                        "-f",f"name=Myeader {v} ({platform})",
+                        "-f","body=Noncommercial release. Wilga CC BY-NC 4.0. See the Myeader product page for license information.",
+                        "-F","draft=true","-f","make_latest=false"]))
+                release_endpoint=f"repos/{DEST}/releases/{release['id']}"
+                release=api(release_endpoint)
                 assets=[x for x in release["assets"] if x["name"]==name]
                 if not assets:
-                    gh(["release","upload",tag,str(target),"--repo",DEST])
-                    release=api(f"repos/{DEST}/releases/tags/{tag}")
+                    upload=release["upload_url"].split("{",1)[0]+"?name="+name
+                    gh(["api","--method","POST",upload,"-H","Content-Type: application/octet-stream","--input",str(target)])
+                    release=api(release_endpoint)
                     assets=[x for x in release["assets"] if x["name"]==name]
-                if len(assets)!=1 or assets[0].get("digest")!="sha256:"+sha256:raise RuntimeError("Public release asset hash mismatch")
-                if release["draft"]:gh(["release","edit",tag,"--repo",DEST,"--draft=false","--latest=false"])
+                if len(assets)!=1 or assets[0].get("digest")!="sha256:"+sha256 or assets[0].get("state")!="uploaded":raise RuntimeError("Public release asset hash mismatch")
+                if release["draft"]:
+                    gh(["api","--method","PATCH",release_endpoint,"-F","draft=false","-f","make_latest=false"])
+                public=api(release_endpoint)
+                if public["draft"] or public["tag_name"]!=tag:raise RuntimeError("Release not published")
+                if not any(x["name"]==name and x.get("digest")=="sha256:"+sha256 and x.get("state")=="uploaded" for x in public["assets"]):raise RuntimeError("Published asset verification failed")
                 meta[platform]={"version":v,"file":name,"sha256":sha256,"size":target.stat().st_size,"commit":sha,"run":run["id"],"attempt":rank[2],"tag":tag,"url":f"https://github.com/{DEST}/releases/download/{tag}/{name}"}
                 META.write_text(json.dumps(meta,indent=2)+"\n")
                 print("Verified",platform,v,sha256)
