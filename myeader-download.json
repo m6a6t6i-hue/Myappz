@@ -1,1 +1,24 @@
-{}
+{
+  "android": {
+    "version": "0.9.28",
+    "file": "Myeader.apk",
+    "sha256": "17df2e5f96e25a82c1ac4aafc854718e5fb8006824c0c296387ea4c6533bfea9",
+    "size": 85955417,
+    "commit": "4fdf6f68f1c24d378b85a5d03d9f51f3d223dae5",
+    "run": 47659052640,
+    "attempt": 1,
+    "tag": "myeader-android-47659052640-1",
+    "url": "https://github.com/m6a6t6i-hue/Myappz/releases/download/myeader-android-47659052640-1/Myeader.apk"
+  },
+  "windows": {
+    "version": "0.9.37",
+    "file": "Myeader-Setup.exe",
+    "sha256": "cf75c0691e0d8078d407a3e7e3d0ac3dd4c516f7f978ad8001087be7e279cc76",
+    "size": 202622354,
+    "commit": "b624974350659be967a4208f62d98dbecad40ac5",
+    "run": 47658215867,
+    "attempt": 1,
+    "tag": "myeader-windows-47658215867-1",
+    "url": "https://github.com/m6a6t6i-hue/Myappz/releases/download/myeader-windows-47658215867-1/Myeader-Setup.exe"
+  }
+}
