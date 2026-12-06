@@ -3,6 +3,10 @@ on:
   schedule:
     - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
+  workflow_run:
+    workflows: ['Pliki do pobrania']
+    types: [completed]
+    branches: [main]
   repository_dispatch:
     types: [myeader-release-ready]
   push:
@@ -14,6 +18,7 @@ permissions:
 concurrency: {group: myeader-downloads, cancel-in-progress: false}
 jobs:
   publish:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
