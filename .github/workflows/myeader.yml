@@ -1,0 +1,31 @@
+name: Myeader release downloads
+on:
+  schedule: [{ cron: '11,26,41,56 * * * *' }]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/myeader.yml','scripts/publish-myeader.py']
+permissions:
+  contents: write
+  actions: write
+concurrency: {group: myeader-downloads, cancel-in-progress: false}
+jobs:
+  publish:
+    if: vars.MYEADER_PUBLIC_RELEASE == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Publish only verified non-debug release artifacts
+        env:
+          MYEADER_READ_TOKEN: ${{ secrets.MYEADER_READ_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          python scripts/publish-myeader.py
+          git add myeader-download.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name=myappz-bot -c user.email=bot@users.noreply.github.com commit -m "Update verified Myeader downloads"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh workflow run pages.yml --ref main -R "$GITHUB_REPOSITORY"

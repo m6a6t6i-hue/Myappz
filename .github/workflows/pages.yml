@@ -19,7 +19,7 @@ jobs:
       - name: Assemble complete website
         run: |
           mkdir -p _site
-          cp -r index.html bug-thanks.html versions.json mytify-releases.js mytify-releases.json img site.css site.js report.js mytify myhrome myleaner mytune help report changelog privacy sitemap.xml robots.txt mytune-download.js _site/
+          cp -r index.html bug-thanks.html versions.json mytify-releases.js mytify-releases.json img site.css site.js report.js mytify myhrome myleaner mytune myeader help report changelog privacy sitemap.xml robots.txt mytune-download.js myeader-download.js myeader-download.json llms.txt en _site/
           if [ -f mytune-download.json ] && [ -f downloads/Mytune.apk ]; then cp mytune-download.json _site/; cp -r downloads _site/; fi
           if [ -f CNAME ]; then cp CNAME _site/; fi
           touch _site/.nojekyll
@@ -60,7 +60,7 @@ jobs:
                   for name, value in attrs:
                       if name in ('href','src') and value and value.startswith('/') and not value.startswith('//'):
                           self.links.append(value)
-          pages = [root / 'index.html'] + [root / p / 'index.html' for p in ('mytify','myhrome','myleaner','mytune','help','report','changelog','privacy')]
+          pages = [root / 'index.html'] + [root / p / 'index.html' for p in ('mytify','myhrome','myleaner','mytune','myeader','help','report','changelog','privacy')]
           for page in pages:
               html = page.read_text()
               assert html.lower().count('</html>') == 1, page

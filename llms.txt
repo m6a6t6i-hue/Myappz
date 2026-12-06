@@ -18,6 +18,10 @@ Free web browser for Windows and Android with built-in ad, tracker and pop-up fi
 - [Myhrome — Polish product page](https://myappz.kanik.dev/myhrome/): Polish documentation and downloads.
 - [Myhrome source code](https://github.com/m6a6t6i-hue/Myhrome): source repository (GPLv3).
 
+## Myeader
+
+Offline ebook reader and Polish audiobook studio for Windows and Android, for noncommercial use. EPUB, PDF, DOCX, TXT, FB2 and Markdown, local OCR and Wilga voices (CC BY-NC 4.0). See the [official product page](https://myappz.kanik.dev/myeader/) for verified downloads.
+
 ## Other official resources
 
 - [Myappz home](https://myappz.kanik.dev/): full app catalogue and downloads, including Myleaner and Myuitar.
