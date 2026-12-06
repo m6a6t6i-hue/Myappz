@@ -72,9 +72,12 @@ jobs:
                   if path.is_dir():
                       path /= 'index.html'
                   assert path.is_file(), f'{page}: missing {link}'
-              for script in re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S):
+              for attrs, script in re.findall(r'<script\b([^>]*)>(.*?)</script>', html, re.S|re.I):
                   if script.strip():
-                      subprocess.run(['node','--check','-'], input=script, text=True, check=True)
+                      if 'application/ld+json' in attrs:
+                          json.loads(script)
+                      else:
+                          subprocess.run(['node','--check','-'], input=script, text=True, check=True)
           for script in root.glob('*.js'):
               subprocess.run(['node','--check',str(script)], check=True)
           for page in (root / 'index.html', root / 'myleaner/index.html'):
