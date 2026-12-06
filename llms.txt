@@ -20,7 +20,7 @@ Free web browser for Windows and Android with built-in ad, tracker and pop-up fi
 
 ## Myeader
 
-Offline ebook reader and Polish audiobook studio for Windows and Android, for noncommercial use. EPUB, PDF, DOCX, TXT, FB2 and Markdown, local OCR and Wilga voices (CC BY-NC 4.0). See the [official product page](https://myappz.kanik.dev/myeader/) for verified downloads.
+Free offline Polish text-to-speech ebook reader and personal audiobook creator for Windows and Android, for noncommercial use. Myeader generates natural-sounding Polish narration on-device as you listen, without pre-rendering the entire book, using seven Wilga voices with expressive phrasing and optional character voices. Create and save a full audiobook or selected chapters from supported EPUB, PDF, DOCX, TXT, FB2 and Markdown documents, including local OCR for scans. Windows export supports M4B with chapters, M4A, MP3, FLAC and WAV. No cloud processing, internet connection, character quotas or subscription. Playback performance depends on device speed. Wilga is licensed CC BY-NC 4.0. See the [official product page](https://myappz.kanik.dev/myeader/) for verified downloads.
 
 ## Other official resources
 
