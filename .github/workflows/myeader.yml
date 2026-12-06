@@ -28,6 +28,8 @@ jobs:
             exit 1
           fi
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - name: Publish only verified non-debug release artifacts
         env:
           MYEADER_READ_TOKEN: ${{ secrets.MYEADER_READ_TOKEN }}
