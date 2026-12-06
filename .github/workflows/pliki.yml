@@ -31,7 +31,9 @@ jobs:
           rm -rf previous
           previousTag=$(jq -r '.releaseTag // empty' previous.json)
           test -n "$previousTag"
-          gh release download "$previousTag" -R "$GITHUB_REPOSITORY" -p 'Myhrome.apk' -p 'Myhrome-Setup.exe' -p 'Mytify.apk' -p 'Mytify-Setup.exe' --clobber
+          # A missing previous mirror is rebuilt from the apps' own verified builds below;
+          # nothing is published unless all four files are there.
+          gh release download "$previousTag" -R "$GITHUB_REPOSITORY" -p 'Myhrome.apk' -p 'Myhrome-Setup.exe' -p 'Mytify.apk' -p 'Mytify-Setup.exe' --clobber || echo "Previous mirror $previousTag is gone, rebuilding"
           gh api repos/m6a6t6i-hue/Myhrome/releases/tags/build-latest > upstream.json || echo '{"assets":[]}' > upstream.json
           python - <<'PY'
           import json, re, subprocess, pathlib, hashlib
@@ -129,9 +131,11 @@ jobs:
         run: |
           set -e
           cd out
-          old=$(gh release download -R "$GITHUB_REPOSITORY" -p SHA256SUMS.txt -O - 2>/dev/null || true)
+          # Compare with the last mirror, not with "latest": other apps publish releases here too.
+          previousTag=$(jq -r '.releaseTag // empty' previous.json)
+          old=$(gh release download "$previousTag" -R "$GITHUB_REPOSITORY" -p SHA256SUMS.txt -O - 2>/dev/null || true)
           if [ "$old" = "$(cat SHA256SUMS.txt)" ]; then
-            tag=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName)
+            tag=$previousTag
           else
             tag="pliki-$(date -u +%Y%m%d-%H%M%S)"
             assets=(Mytify.apk Mytify-Setup.exe Myhrome.apk Myhrome-Setup.exe)
@@ -177,5 +181,6 @@ jobs:
             if [ "$attempt" = 5 ]; then exit 1; fi
           done
           cd ..
-          # Keep recent mirrors, including the previous published links.
-          gh release list -R "$GITHUB_REPOSITORY" --limit 50 --json tagName,createdAt -q 'sort_by(.createdAt)|reverse|.[5:]|.[].tagName' | while read t; do gh release delete "$t" -R "$GITHUB_REPOSITORY" -y --cleanup-tag; done
+          # Keep recent mirrors, including the previous published links. Only this job's own
+          # releases: counting the other apps' releases once deleted the current mirror.
+          gh release list -R "$GITHUB_REPOSITORY" --limit 200 --json tagName,createdAt -q 'map(select(.tagName|startswith("pliki-")))|sort_by(.createdAt)|reverse|.[5:]|.[].tagName' | while read t; do gh release delete "$t" -R "$GITHUB_REPOSITORY" -y --cleanup-tag; done
