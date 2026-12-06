@@ -1,0 +1,14 @@
+/* Real product screenshots: preserve image proportions and the existing Myappz composition. */
+.stage.real-stage{background:radial-gradient(ellipse at 48% 46%,color-mix(in srgb,var(--accent) 17%,#15181d),#111318 77%)}
+.stage.real-stage .pc,.stage.real-stage .phone{height:auto;object-fit:contain;display:block}
+.stage.real-stage .pc{box-shadow:0 12px 30px #0009,0 0 22px color-mix(in srgb,var(--accent) 13%,transparent)}
+.stage.real-stage .phone{box-shadow:0 10px 24px #000a,0 0 20px color-mix(in srgb,var(--accent) 16%,transparent)}
+.gallery.real-gallery>div{display:grid;grid-template-columns:repeat(var(--screen-count),minmax(0,1fr));gap:16px;align-items:stretch}
+.gallery.real-gallery figure{display:flex;flex-direction:column;justify-content:space-between;min-width:0;background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--accent) 9%,var(--card)),var(--card) 80%);padding:12px}
+.gallery.real-gallery figure.real-desktop{grid-column:span 2}
+.gallery.real-gallery figure a{display:flex;justify-content:center;align-items:center;min-height:0;flex:1}
+.gallery.real-gallery img{width:auto;max-width:100%;height:auto;max-height:320px;object-fit:contain;border:1px solid #ffffff20;border-radius:8px;box-shadow:0 6px 18px #0007}
+.gallery.real-gallery figure:not(.real-desktop) img{border-radius:11px}
+.gallery.real-gallery figcaption{text-align:center;padding:12px 0 2px}
+@media(max-width:850px){.gallery.real-gallery>div{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery.real-gallery img{max-height:280px}}
+@media(max-width:420px){.gallery.real-gallery>div{gap:10px}.gallery.real-gallery figure{padding:8px}.gallery.real-gallery img{max-height:245px}}
