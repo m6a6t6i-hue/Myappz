@@ -1,7 +1,10 @@
 name: Myeader release downloads
 on:
-  schedule: [{ cron: '11,26,41,56 * * * *' }]
+  schedule:
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
+  repository_dispatch:
+    types: [myeader-release-ready]
   push:
     branches: [main]
     paths: ['.github/workflows/myeader.yml','scripts/publish-myeader.py']
