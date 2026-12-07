@@ -1,9 +1,9 @@
 {
   "myhrome-android": {
-    "version": "0.9.76",
+    "version": "0.9.77",
     "build": "",
-    "date": "2026-12-04T01:18:17Z",
-    "sha256": "852eaeb1d5a37744a3f25f8402b20094b9049558fc2b20730925e788810cb7f3"
+    "date": "2026-12-07T12:12:32Z",
+    "sha256": "0b207ce979ef1069907611d6cc0457e6ea87c939855ff5c061e9624c07207372"
   },
   "myhrome-windows": {
     "version": "0.9.76",
@@ -41,5 +41,5 @@
     "url": "https://github.com/m6a6t6i-hue/mycleaner/releases/download/v0.2.160/Myleaner-Android.apk",
     "file": "Myleaner-Android.apk"
   },
-  "releaseTag": "pliki-20261207-002412"
+  "releaseTag": "pliki-20261207-121319"
 }
