@@ -12,16 +12,16 @@
     "sha256": "1ef121ca81d396e0fa1efd93a0114339cf804e87715941b10ff1d74a0e1cc914"
   },
   "mytify-android": {
-    "version": "0.30.25",
-    "build": "83",
-    "date": "2026-12-06T21:35:40Z",
-    "sha256": "6a02c7be10652d8f73cd97c6aedd2325bfe1608caa8122a1ff75939673216316"
+    "version": "0.30.26",
+    "build": "84",
+    "date": "2026-12-07T00:17:00Z",
+    "sha256": "fda3e278a9ff41d4f25e75279c635decd61ef1792caddac04ffca30189c3ff3e"
   },
   "mytify-windows": {
-    "version": "0.30.25",
-    "build": "83",
-    "date": "2026-12-06T21:47:33Z",
-    "sha256": "be2c13cee132afb2a9b666cea69462804aa87624298b96af21dfb5bf0bd21a26"
+    "version": "0.30.26",
+    "build": "84",
+    "date": "2026-12-07T00:23:12Z",
+    "sha256": "7df5829167e3fe30a7e63f7fc26f2f4c8f59f30c9aed96155a143126a6865ea7"
   },
   "myleaner-windows": {
     "version": "0.5.6",
@@ -41,5 +41,5 @@
     "url": "https://github.com/m6a6t6i-hue/mycleaner/releases/download/v0.2.160/Myleaner-Android.apk",
     "file": "Myleaner-Android.apk"
   },
-  "releaseTag": "pliki-20261206-215006"
+  "releaseTag": "pliki-20261207-002412"
 }
