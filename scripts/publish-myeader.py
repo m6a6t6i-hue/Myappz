@@ -1,4 +1,4 @@
-"""Mirror successful main release candidates into public Myappz release assets."""
+"""Mirror verified builds of myeader main, stored as its prereleases, into public Myappz release assets."""
 import base64, hashlib, json, os, pathlib, re, subprocess, tempfile, zipfile
 SOURCE="m6a6t6i-hue/myeader"
 DEST="m6a6t6i-hue/Myappz"
@@ -21,15 +21,20 @@ def main():
         old=meta.get(platform,{"version":"0.0.0","run":0,"attempt":0})
         old_rank=(version(old["version"]),old["run"],old.get("attempt",0))
         candidates=[]
-        runs=api(f"repos/{SOURCE}/actions/workflows/{workflow}/runs?branch=main&status=success&per_page=50",TOKEN)["workflow_runs"]
-        for run in runs:
-            if run["conclusion"]!="success" or run["head_branch"]!="main":continue
-            for a in api(f"repos/{SOURCE}/actions/runs/{run['id']}/artifacts",TOKEN)["artifacts"]:
-                m=re.fullmatch("Myeader-Release-"+platform.capitalize()+r"-(\d+\.\d+\.\d+)",a["name"])
-                if not m or a["expired"]:continue
-                rank=(version(m[1]),run["id"],run.get("run_attempt",1))
-                if rank>old_rank:candidates.append((rank,m[1],run,a))
-        for rank,v,run,a in sorted(candidates,key=lambda x:x[0],reverse=True):
+        # Builds from main are stored as prereleases of the private repository (tag ci-<platform>-<run>-<attempt>).
+        releases=[x for page in json.loads(gh(["api","--paginate","--slurp",f"repos/{SOURCE}/releases?per_page=100"],TOKEN)) for x in page]
+        for release in releases:
+            m=re.fullmatch("ci-"+platform+r"-(\d+)-(\d+)",release["tag_name"])
+            if not m or release["draft"]:continue
+            for a in release["assets"]:
+                n=re.fullmatch(r"Myeader-(\d+\.\d+\.\d+)"+(r"\.apk" if platform=="android" else r"-Setup\.exe"),a["name"])
+                if not n or a.get("state")!="uploaded":continue
+                rank=(version(n[1]),int(m[1]),int(m[2]))
+                if rank>old_rank:candidates.append((rank,n[1],m,a))
+        for rank,v,m,a in sorted(candidates,key=lambda x:x[0],reverse=True):
+            # The whole workflow run, including the voice checks after the upload, must have succeeded on main.
+            run=api(f"repos/{SOURCE}/actions/runs/{m[1]}/attempts/{m[2]}",TOKEN)
+            if run["conclusion"]!="success" or run["head_branch"]!="main" or run["path"]!=".github/workflows/"+workflow:continue
             sha=run["head_sha"]
             source=api(f"repos/{SOURCE}/contents/{source_path}?ref={sha}",TOKEN)
             raw=base64.b64decode(source["content"]).decode()
@@ -38,24 +43,18 @@ def main():
             expected=a.get("digest","")
             if not re.fullmatch(r"sha256:[0-9a-f]{64}",expected):continue
             with tempfile.TemporaryDirectory() as tmp:
-                tmp=pathlib.Path(tmp);archive=tmp/"artifact.zip";target=tmp/name
-                with archive.open("wb") as out:
-                    subprocess.run(["gh","api",f"repos/{SOURCE}/actions/artifacts/{a['id']}/zip"],env=dict(os.environ,GH_TOKEN=TOKEN),stdout=out,check=True,timeout=600)
-                if digest(archive)!=expected[7:]:raise RuntimeError("Artifact digest mismatch")
-                original=f"Myeader-{v}.apk" if platform=="android" else f"Myeader-{v}-Setup.exe"
-                with zipfile.ZipFile(archive) as z:
-                    info=z.getinfo(original)
-                    if info.file_size<10000 or info.file_size>2_000_000_000:raise ValueError("Invalid asset size")
-                    with z.open(info) as inp,target.open("wb") as out:
-                        import shutil
-                        shutil.copyfileobj(inp,out)
+                tmp=pathlib.Path(tmp);target=tmp/name
+                with target.open("wb") as out:
+                    subprocess.run(["gh","api","-H","Accept: application/octet-stream",f"repos/{SOURCE}/releases/assets/{a['id']}"],env=dict(os.environ,GH_TOKEN=TOKEN),stdout=out,check=True,timeout=600)
+                if digest(target)!=expected[7:]:raise RuntimeError("Release asset digest mismatch")
+                if target.stat().st_size<10000 or target.stat().st_size>2_000_000_000:raise ValueError("Invalid asset size")
                 if platform=="android":
                     with zipfile.ZipFile(target) as z:
                         if not {"AndroidManifest.xml","classes.dex"}<=set(z.namelist()) or z.testzip() is not None:raise ValueError("Invalid APK")
                 else:
                     with target.open("rb") as f:
                         if f.read(2)!=b"MZ":raise ValueError("Invalid Windows installer")
-                sha256=digest(target);tag=f"myeader-{platform}-{run['id']}-{rank[2]}"
+                sha256=digest(target);tag=f"myeader-{platform}-{rank[1]}-{rank[2]}"
                 # Draft releases are not returned by the published tag endpoint.
                 # Locate an existing draft (including one left by a failed run)
                 # via the authenticated release listing and use its numeric ID.
@@ -84,7 +83,7 @@ def main():
                 public=api(release_endpoint)
                 if public["draft"] or public["tag_name"]!=tag:raise RuntimeError("Release not published")
                 if not any(x["name"]==name and x.get("digest")=="sha256:"+sha256 and x.get("state")=="uploaded" for x in public["assets"]):raise RuntimeError("Published asset verification failed")
-                meta[platform]={"version":v,"file":name,"sha256":sha256,"size":target.stat().st_size,"commit":sha,"run":run["id"],"attempt":rank[2],"tag":tag,"url":f"https://github.com/{DEST}/releases/download/{tag}/{name}"}
+                meta[platform]={"version":v,"file":name,"sha256":sha256,"size":target.stat().st_size,"commit":sha,"run":rank[1],"attempt":rank[2],"tag":tag,"url":f"https://github.com/{DEST}/releases/download/{tag}/{name}"}
                 META.write_text(json.dumps(meta,indent=2)+"\n")
                 print("Verified",platform,v,sha256)
                 break
