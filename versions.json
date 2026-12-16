@@ -1,15 +1,15 @@
 {
   "myhrome-android": {
-    "version": "0.9.82",
+    "version": "0.9.83",
     "build": "",
-    "date": "2026-12-16T08:41:55Z",
-    "sha256": "a3b91a7444569b69697a4df863fda0880fcee08bbf54997a1636b28888e54a6c"
+    "date": "2026-12-16T21:09:35Z",
+    "sha256": "4934a5fbb14e0e246264d33da5d26d0fb712fdb0d49a3d5de5541ade657c8678"
   },
   "myhrome-windows": {
-    "version": "0.9.82",
+    "version": "0.9.83",
     "build": "",
-    "date": "2026-12-16T08:43:10Z",
-    "sha256": "dee642ec30d681481375280b0ef37e3e13e7c1b5c2d05fee457e1db4adc870c5"
+    "date": "2026-12-16T21:10:54Z",
+    "sha256": "2ff2c7cc507982d56c9f00077b36860aa2e56b4fe8c87f8d33d0ce6f70b040bc"
   },
   "mytify-android": {
     "version": "0.30.27",
@@ -41,5 +41,5 @@
     "url": "https://github.com/m6a6t6i-hue/mycleaner/releases/download/v0.2.160/Myleaner-Android.apk",
     "file": "Myleaner-Android.apk"
   },
-  "releaseTag": "pliki-20261216-151513"
+  "releaseTag": "pliki-20261216-224001"
 }
