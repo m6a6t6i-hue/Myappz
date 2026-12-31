@@ -19,7 +19,7 @@ jobs:
       - name: Assemble complete website
         run: |
           mkdir -p _site
-          cp -r index.html bug-thanks.html versions.json mytify-releases.js mytify-releases.json img site.css real-screens.css site.js report.js mytify myhrome myleaner mytune myeader help report changelog privacy sitemap.xml robots.txt mytune-download.js myeader-download.js myeader-download.json llms.txt en _site/
+          cp -r index.html bug-thanks.html versions.json mytify-releases.js mytify-releases.json img site.css real-screens.css site.js report.js mytify myhrome myleaner mytune myeader help report changelog privacy sitemap.xml robots.txt mytune-download.js myeader-download.js myeader-download.json apk-downloads.js apk-downloads.json llms.txt en _site/
           if [ -f mytune-download.json ] && [ -f downloads/Mytune.apk ]; then cp mytune-download.json _site/; cp -r downloads _site/; fi
           if [ -f CNAME ]; then cp CNAME _site/; fi
           touch _site/.nojekyll
@@ -98,6 +98,13 @@ jobs:
               apk = root / 'downloads' / 'Mytune.apk'
               assert apk.is_file() and apk.stat().st_size == v['size']
               assert hashlib.sha256(apk.read_bytes()).hexdigest() == v['sha256']
+          apks = json.loads((root / 'apk-downloads.json').read_text())
+          for app, v in apks.items():
+              assert app in ('myightroom', 'myideo'), app
+              assert re.fullmatch(r'\d+\.\d+\.\d+', v['version'])
+              assert re.fullmatch(r'[0-9a-f]{64}', v['sha256'])
+              assert re.fullmatch(app + r'-android-\d+\.\d+\.\d+-\d+', v['tag'])
+              assert v['url'] == f"https://github.com/m6a6t6i-hue/Myappz/releases/download/{v['tag']}/{v['file']}"
           print('Validated all pages and their local dependencies.')
           PY
       - uses: actions/upload-pages-artifact@v4

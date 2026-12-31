@@ -22,9 +22,13 @@ Free web browser for Windows and Android with built-in ad, tracker and pop-up fi
 
 Free offline Polish text-to-speech ebook reader and personal audiobook creator for Windows and Android, for noncommercial use. Myeader generates natural-sounding Polish narration on-device as you listen, without pre-rendering the entire book, using seven Wilga voices with expressive phrasing and optional character voices. Create and save a full audiobook or selected chapters from supported EPUB, PDF, DOCX, TXT, FB2 and Markdown documents, including local OCR for scans. Windows export supports M4B with chapters, M4A, MP3, FLAC and WAV. No cloud processing, internet connection, character quotas or subscription. Playback performance depends on device speed. Wilga is licensed CC BY-NC 4.0. See the [official product page](https://myappz.kanik.dev/myeader/) for verified downloads.
 
+## Myightroom and Myideo
+
+Test versions for Android, download only: Myightroom (RAW photo editor) and Myideo (local video player). Downloads on the [Myappz home page](https://myappz.kanik.dev/) under More apps.
+
 ## Other official resources
 
-- [Myappz home](https://myappz.kanik.dev/): full app catalogue and downloads, including Myleaner and Myuitar.
+- [Myappz home](https://myappz.kanik.dev/): full app catalogue and downloads, including Myleaner, Myuitar, Myightroom and Myideo.
 - [Help and installation](https://myappz.kanik.dev/help/): installation guidance.
 - [Release history](https://myappz.kanik.dev/changelog/): public release information.
 - [Privacy](https://myappz.kanik.dev/privacy/): privacy information.
